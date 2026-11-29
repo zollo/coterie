@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+<defs>
+ <linearGradient id="bg" x1="0" y1="1" x2="1" y2="0">
+  <stop offset="0" stop-color="#3d0612"/><stop offset="0.55" stop-color="#8e1023"/><stop offset="1" stop-color="#d3263a"/>
+ </linearGradient>
+ <radialGradient id="spot" cx="0.72" cy="0.18" r="0.75">
+  <stop offset="0" stop-color="#ffd27a" stop-opacity="0.35"/><stop offset="1" stop-color="#ffd27a" stop-opacity="0"/>
+ </radialGradient>
+ <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">
+  <stop offset="0" stop-color="#ffe29a"/><stop offset="1" stop-color="#f0a92e"/>
+ </linearGradient>
+ <mask id="reel"><rect width="512" height="512" fill="white"/><circle cx="256.0" cy="164.0" r="36" fill="black"/><circle cx="343.5" cy="227.6" r="36" fill="black"/><circle cx="310.1" cy="330.4" r="36" fill="black"/><circle cx="201.9" cy="330.4" r="36" fill="black"/><circle cx="168.5" cy="227.6" r="36" fill="black"/><circle cx="256" cy="256" r="46" fill="black"/></mask>
+ <clipPath id="sq"><rect width="512" height="512" rx="112"/></clipPath>
+</defs>
+<g clip-path="url(#sq)">
+ <rect width="512" height="512" fill="url(#bg)"/>
+ <rect width="512" height="512" fill="url(#spot)"/>
+ <path d="M256 392 C 330 392 392 420 440 470 L 512 512 L 512 470 C 470 430 400 404 330 398 Z" fill="#000" opacity="0.18"/>
+</g>
+<g mask="url(#reel)">
+ <circle cx="256" cy="256" r="150" fill="#ffffff"/>
+ <path d="M256 106 A150 150 0 0 1 256 406 Z" fill="#efe6ea"/>
+ <path d="M150 150 L256 256 L362 362 A150 150 0 0 0 406 256 L256 256 Z" fill="#e2d4da" opacity="0.55"/>
+</g>
+<path d="M240 232 L240 280 L280 256 Z" fill="url(#gold)" stroke="url(#gold)" stroke-width="10" stroke-linejoin="round"/>
+<path d="M366 356 C 404 394 440 404 486 398" fill="none" stroke="#ffffff" stroke-width="36" stroke-linecap="butt"/><path d="M372 362 C 408 398 442 408 486 402" fill="none" stroke="#8e1023" stroke-width="8" stroke-dasharray="9 11"/>
+</svg>

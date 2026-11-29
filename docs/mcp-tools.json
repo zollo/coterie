@@ -1,0 +1,7748 @@
+{
+  "server": "coterie",
+  "transport": "streamable-http",
+  "path": "/mcp",
+  "auth": "Authorization: Bearer <API key>",
+  "generated_from": "openapi.json (one tool per operationId)",
+  "excluded_operations": {
+    "accept_invite": "Magic links are opened by people in a browser.",
+    "auth_config": "Only tells the sign-in page what to render.",
+    "create_api_key": "API keys can't manage API keys.",
+    "health": "Infrastructure probe.",
+    "leave_sync": "A browser heartbeat while someone sits on the Sync page.",
+    "list_api_keys": "API keys can't manage API keys.",
+    "login": "MCP clients authenticate with an API key.",
+    "preview_invite": "Magic links are opened by people in a browser.",
+    "readiness": "Infrastructure probe.",
+    "register": "MCP clients authenticate with an API key.",
+    "revoke_api_key": "API keys can't manage API keys.",
+    "sync_presence": "A browser heartbeat while someone sits on the Sync page.",
+    "update_me": "Changing the password needs a password sign-in, not an API key."
+  },
+  "tools": [
+    {
+      "name": "add_candidate_to_deck",
+      "title": "Add Candidate To Deck",
+      "description": "Put a search result or a \"discover\" pick on the deck (returns the existing entry if\nthe party already has it).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "party_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Party Id"
+          },
+          "source": {
+            "type": "string",
+            "enum": [
+              "plex",
+              "tmdb"
+            ],
+            "title": "Source"
+          },
+          "kind": {
+            "$ref": "#/$defs/EntryKind"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "year": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Year"
+          },
+          "overview": {
+            "type": "string",
+            "title": "Overview",
+            "default": ""
+          },
+          "poster_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Poster Url"
+          },
+          "service": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Service"
+          },
+          "tmdb_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tmdb Id"
+          },
+          "plex_key": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Plex Key"
+          },
+          "runtime_minutes": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Runtime Minutes"
+          }
+        },
+        "required": [
+          "party_id",
+          "source",
+          "kind",
+          "title"
+        ],
+        "$defs": {
+          "EntryKind": {
+            "type": "string",
+            "enum": [
+              "movie",
+              "tv"
+            ],
+            "title": "EntryKind"
+          }
+        }
+      },
+      "outputSchema": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "kind": {
+            "$ref": "#/$defs/EntryKind"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "year": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Year"
+          },
+          "season": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Season"
+          },
+          "status": {
+            "$ref": "#/$defs/EntryStatus"
+          },
+          "service": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Service"
+          },
+          "tags": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Tags"
+          },
+          "runtime_minutes": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Runtime Minutes"
+          },
+          "release_date": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Release Date"
+          },
+          "watched_on": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Watched On"
+          },
+          "notes": {
+            "type": "string",
+            "title": "Notes"
+          },
+          "poster_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Poster Url"
+          },
+          "tmdb_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tmdb Id"
+          },
+          "plex_key": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Plex Key"
+          },
+          "added_by_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Added By Id"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "ratings": {
+            "items": {
+              "$ref": "#/$defs/RatingRead"
+            },
+            "type": "array",
+            "title": "Ratings"
+          },
+          "average": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Average"
+          },
+          "my_score": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "My Score"
+          },
+          "votes": {
+            "type": "integer",
+            "title": "Votes"
+          },
+          "voted": {
+            "type": "boolean",
+            "title": "Voted"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "kind",
+          "title",
+          "year",
+          "season",
+          "status",
+          "service",
+          "tags",
+          "runtime_minutes",
+          "release_date",
+          "watched_on",
+          "notes",
+          "poster_url",
+          "tmdb_id",
+          "plex_key",
+          "added_by_id",
+          "created_at",
+          "ratings",
+          "average",
+          "my_score",
+          "votes",
+          "voted"
+        ],
+        "title": "EntryRead",
+        "$defs": {
+          "EntryKind": {
+            "type": "string",
+            "enum": [
+              "movie",
+              "tv"
+            ],
+            "title": "EntryKind"
+          },
+          "EntryStatus": {
+            "type": "string",
+            "enum": [
+              "deck",
+              "watched",
+              "abandoned"
+            ],
+            "title": "EntryStatus"
+          },
+          "RatingRead": {
+            "properties": {
+              "member_id": {
+                "type": "string",
+                "format": "uuid",
+                "title": "Member Id"
+              },
+              "score": {
+                "type": "number",
+                "title": "Score"
+              }
+            },
+            "type": "object",
+            "required": [
+              "member_id",
+              "score"
+            ],
+            "title": "RatingRead"
+          }
+        }
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "add_entry",
+      "title": "Add Entry",
+      "description": "Add a movie or TV season, on the deck (default) or straight into the rankings\n(status \"watched\"). TV needs a season unless the party allows whole-series rankings.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "party_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Party Id"
+          },
+          "kind": {
+            "$ref": "#/$defs/EntryKind"
+          },
+          "title": {
+            "type": "string",
+            "maxLength": 300,
+            "minLength": 1,
+            "title": "Title"
+          },
+          "year": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 2100.0,
+                "minimum": 1870.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Year"
+          },
+          "season": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 100.0,
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Season"
+          },
+          "service": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 40
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Service"
+          },
+          "tags": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "maxItems": 20,
+            "title": "Tags"
+          },
+          "runtime_minutes": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 1000.0,
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Runtime Minutes"
+          },
+          "release_date": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Release Date"
+          },
+          "notes": {
+            "type": "string",
+            "maxLength": 5000,
+            "title": "Notes",
+            "default": ""
+          },
+          "poster_url": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 500
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Poster Url"
+          },
+          "tmdb_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tmdb Id"
+          },
+          "plex_key": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 64
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Plex Key"
+          },
+          "status": {
+            "$ref": "#/$defs/EntryStatus",
+            "default": "deck"
+          },
+          "watched_on": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Watched On"
+          }
+        },
+        "required": [
+          "party_id",
+          "kind",
+          "title"
+        ],
+        "$defs": {
+          "EntryKind": {
+            "type": "string",
+            "enum": [
+              "movie",
+              "tv"
+            ],
+            "title": "EntryKind"
+          },
+          "EntryStatus": {
+            "type": "string",
+            "enum": [
+              "deck",
+              "watched",
+              "abandoned"
+            ],
+            "title": "EntryStatus"
+          }
+        }
+      },
+      "outputSchema": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "kind": {
+            "$ref": "#/$defs/EntryKind"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "year": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Year"
+          },
+          "season": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Season"
+          },
+          "status": {
+            "$ref": "#/$defs/EntryStatus"
+          },
+          "service": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Service"
+          },
+          "tags": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Tags"
+          },
+          "runtime_minutes": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Runtime Minutes"
+          },
+          "release_date": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Release Date"
+          },
+          "watched_on": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Watched On"
+          },
+          "notes": {
+            "type": "string",
+            "title": "Notes"
+          },
+          "poster_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Poster Url"
+          },
+          "tmdb_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tmdb Id"
+          },
+          "plex_key": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Plex Key"
+          },
+          "added_by_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Added By Id"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "ratings": {
+            "items": {
+              "$ref": "#/$defs/RatingRead"
+            },
+            "type": "array",
+            "title": "Ratings"
+          },
+          "average": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Average"
+          },
+          "my_score": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "My Score"
+          },
+          "votes": {
+            "type": "integer",
+            "title": "Votes"
+          },
+          "voted": {
+            "type": "boolean",
+            "title": "Voted"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "kind",
+          "title",
+          "year",
+          "season",
+          "status",
+          "service",
+          "tags",
+          "runtime_minutes",
+          "release_date",
+          "watched_on",
+          "notes",
+          "poster_url",
+          "tmdb_id",
+          "plex_key",
+          "added_by_id",
+          "created_at",
+          "ratings",
+          "average",
+          "my_score",
+          "votes",
+          "voted"
+        ],
+        "title": "EntryRead",
+        "$defs": {
+          "EntryKind": {
+            "type": "string",
+            "enum": [
+              "movie",
+              "tv"
+            ],
+            "title": "EntryKind"
+          },
+          "EntryStatus": {
+            "type": "string",
+            "enum": [
+              "deck",
+              "watched",
+              "abandoned"
+            ],
+            "title": "EntryStatus"
+          },
+          "RatingRead": {
+            "properties": {
+              "member_id": {
+                "type": "string",
+                "format": "uuid",
+                "title": "Member Id"
+              },
+              "score": {
+                "type": "number",
+                "title": "Score"
+              }
+            },
+            "type": "object",
+            "required": [
+              "member_id",
+              "score"
+            ],
+            "title": "RatingRead"
+          }
+        }
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "add_member",
+      "title": "Add Member",
+      "description": "Add someone (leaders): an existing account by email, or a placeholder by name that\ncan be ranked for now and claimed by a real account later.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "party_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Party Id"
+          },
+          "email": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 320
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Email"
+          },
+          "display_name": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 80,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Display Name"
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "member",
+              "leader"
+            ],
+            "title": "Role",
+            "default": "member"
+          }
+        },
+        "required": [
+          "party_id"
+        ]
+      },
+      "outputSchema": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "display_name": {
+            "type": "string",
+            "title": "Display Name"
+          },
+          "role": {
+            "$ref": "#/$defs/MemberRole"
+          },
+          "has_account": {
+            "type": "boolean",
+            "title": "Has Account"
+          },
+          "email": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Email"
+          },
+          "expires_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expires At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "display_name",
+          "role",
+          "has_account"
+        ],
+        "title": "MemberRead",
+        "$defs": {
+          "MemberRole": {
+            "type": "string",
+            "enum": [
+              "leader",
+              "member",
+              "guest"
+            ],
+            "title": "MemberRole"
+          }
+        }
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "build_info",
+      "title": "Build Info",
+      "description": "Current build plus the URLs integrations need. Requires authentication.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {}
+      },
+      "outputSchema": {
+        "properties": {
+          "version": {
+            "type": "string",
+            "title": "Version"
+          },
+          "git_commit": {
+            "type": "string",
+            "title": "Git Commit"
+          },
+          "build_time": {
+            "type": "string",
+            "title": "Build Time"
+          },
+          "environment": {
+            "type": "string",
+            "title": "Environment"
+          },
+          "public_url": {
+            "type": "string",
+            "title": "Public Url"
+          },
+          "api_docs_url": {
+            "type": "string",
+            "title": "Api Docs Url"
+          },
+          "openapi_url": {
+            "type": "string",
+            "title": "Openapi Url"
+          }
+        },
+        "type": "object",
+        "required": [
+          "version",
+          "git_commit",
+          "build_time",
+          "environment",
+          "public_url",
+          "api_docs_url",
+          "openapi_url"
+        ],
+        "title": "BuildInfo"
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "cancel_sync",
+      "title": "Cancel Sync",
+      "description": "Call the sync off (the title stays where it was).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "party_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Party Id"
+          },
+          "session_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Session Id"
+          }
+        },
+        "required": [
+          "party_id",
+          "session_id"
+        ]
+      },
+      "outputSchema": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "state": {
+            "$ref": "#/$defs/SessionState"
+          },
+          "entry": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/EntryRead"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "countdown_seconds": {
+            "type": "integer",
+            "title": "Countdown Seconds"
+          },
+          "play_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Play At"
+          },
+          "server_now": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Server Now"
+          },
+          "participants": {
+            "items": {
+              "$ref": "#/$defs/ParticipantRead"
+            },
+            "type": "array",
+            "title": "Participants"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "state",
+          "entry",
+          "countdown_seconds",
+          "play_at",
+          "server_now",
+          "participants",
+          "created_at"
+        ],
+        "title": "SessionRead",
+        "$defs": {
+          "EntryKind": {
+            "type": "string",
+            "enum": [
+              "movie",
+              "tv"
+            ],
+            "title": "EntryKind"
+          },
+          "EntryRead": {
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid",
+                "title": "Id"
+              },
+              "kind": {
+                "$ref": "#/$defs/EntryKind"
+              },
+              "title": {
+                "type": "string",
+                "title": "Title"
+              },
+              "year": {
+                "anyOf": [
+                  {
+                    "type": "integer"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Year"
+              },
+              "season": {
+                "anyOf": [
+                  {
+                    "type": "integer"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Season"
+              },
+              "status": {
+                "$ref": "#/$defs/EntryStatus"
+              },
+              "service": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Service"
+              },
+              "tags": {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array",
+                "title": "Tags"
+              },
+              "runtime_minutes": {
+                "anyOf": [
+                  {
+                    "type": "integer"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Runtime Minutes"
+              },
+              "release_date": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "format": "date"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Release Date"
+              },
+              "watched_on": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "format": "date"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Watched On"
+              },
+              "notes": {
+                "type": "string",
+                "title": "Notes"
+              },
+              "poster_url": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Poster Url"
+              },
+              "tmdb_id": {
+                "anyOf": [
+                  {
+                    "type": "integer"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Tmdb Id"
+              },
+              "plex_key": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Plex Key"
+              },
+              "added_by_id": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Added By Id"
+              },
+              "created_at": {
+                "type": "string",
+                "format": "date-time",
+                "title": "Created At"
+              },
+              "ratings": {
+                "items": {
+                  "$ref": "#/$defs/RatingRead"
+                },
+                "type": "array",
+                "title": "Ratings"
+              },
+              "average": {
+                "anyOf": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Average"
+              },
+              "my_score": {
+                "anyOf": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "My Score"
+              },
+              "votes": {
+                "type": "integer",
+                "title": "Votes"
+              },
+              "voted": {
+                "type": "boolean",
+                "title": "Voted"
+              }
+            },
+            "type": "object",
+            "required": [
+              "id",
+              "kind",
+              "title",
+              "year",
+              "season",
+              "status",
+              "service",
+              "tags",
+              "runtime_minutes",
+              "release_date",
+              "watched_on",
+              "notes",
+              "poster_url",
+              "tmdb_id",
+              "plex_key",
+              "added_by_id",
+              "created_at",
+              "ratings",
+              "average",
+              "my_score",
+              "votes",
+              "voted"
+            ],
+            "title": "EntryRead"
+          },
+          "EntryStatus": {
+            "type": "string",
+            "enum": [
+              "deck",
+              "watched",
+              "abandoned"
+            ],
+            "title": "EntryStatus"
+          },
+          "ParticipantRead": {
+            "properties": {
+              "member_id": {
+                "type": "string",
+                "format": "uuid",
+                "title": "Member Id"
+              },
+              "display_name": {
+                "type": "string",
+                "title": "Display Name"
+              },
+              "ready": {
+                "type": "boolean",
+                "title": "Ready"
+              },
+              "active": {
+                "type": "boolean",
+                "title": "Active"
+              }
+            },
+            "type": "object",
+            "required": [
+              "member_id",
+              "display_name",
+              "ready",
+              "active"
+            ],
+            "title": "ParticipantRead"
+          },
+          "RatingRead": {
+            "properties": {
+              "member_id": {
+                "type": "string",
+                "format": "uuid",
+                "title": "Member Id"
+              },
+              "score": {
+                "type": "number",
+                "title": "Score"
+              }
+            },
+            "type": "object",
+            "required": [
+              "member_id",
+              "score"
+            ],
+            "title": "RatingRead"
+          },
+          "SessionState": {
+            "type": "string",
+            "enum": [
+              "lobby",
+              "countdown",
+              "playing",
+              "finished",
+              "cancelled"
+            ],
+            "title": "SessionState"
+          }
+        }
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "create_invite",
+      "title": "Create Invite",
+      "description": "Make a magic link (leaders). role \"guest\": temporary access without an account, to\nsee the rankings and join a sync. role \"member\": people sign in or sign up, then join.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "party_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Party Id"
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "guest",
+              "member"
+            ],
+            "title": "Role",
+            "default": "guest"
+          },
+          "label": {
+            "type": "string",
+            "maxLength": 80,
+            "title": "Label",
+            "default": ""
+          },
+          "expires_in_hours": {
+            "type": "integer",
+            "maximum": 2160.0,
+            "minimum": 1.0,
+            "title": "Expires In Hours",
+            "default": 24
+          },
+          "max_uses": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 500.0,
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Max Uses"
+          }
+        },
+        "required": [
+          "party_id"
+        ]
+      },
+      "outputSchema": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "role": {
+            "$ref": "#/$defs/MemberRole"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "prefix": {
+            "type": "string",
+            "title": "Prefix"
+          },
+          "expires_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Expires At"
+          },
+          "max_uses": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Max Uses"
+          },
+          "uses": {
+            "type": "integer",
+            "title": "Uses"
+          },
+          "revoked": {
+            "type": "boolean",
+            "title": "Revoked"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "token": {
+            "type": "string",
+            "title": "Token"
+          },
+          "url": {
+            "type": "string",
+            "title": "Url"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "role",
+          "label",
+          "prefix",
+          "expires_at",
+          "max_uses",
+          "uses",
+          "revoked",
+          "created_at",
+          "token",
+          "url"
+        ],
+        "title": "InviteCreated",
+        "$defs": {
+          "MemberRole": {
+            "type": "string",
+            "enum": [
+              "leader",
+              "member",
+              "guest"
+            ],
+            "title": "MemberRole"
+          }
+        }
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "create_party",
+      "title": "Create Party",
+      "description": "Start a party: you become its leader. Name it and pick the streaming services\n(see list_services) the group can watch on; plex_url + plex_token connect a Plex server.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Name"
+          },
+          "services": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "maxItems": 12,
+            "title": "Services"
+          },
+          "allow_series_ratings": {
+            "type": "boolean",
+            "title": "Allow Series Ratings",
+            "default": false
+          },
+          "countdown_seconds": {
+            "type": "integer",
+            "maximum": 30.0,
+            "minimum": 3.0,
+            "title": "Countdown Seconds",
+            "default": 5
+          },
+          "plex_url": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 500
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Plex Url"
+          },
+          "plex_token": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 200
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Plex Token"
+          }
+        },
+        "required": [
+          "name"
+        ]
+      },
+      "outputSchema": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "services": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Services"
+          },
+          "allow_series_ratings": {
+            "type": "boolean",
+            "title": "Allow Series Ratings"
+          },
+          "countdown_seconds": {
+            "type": "integer",
+            "title": "Countdown Seconds"
+          },
+          "plex_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Plex Url"
+          },
+          "plex_configured": {
+            "type": "boolean",
+            "title": "Plex Configured"
+          },
+          "me": {
+            "$ref": "#/$defs/MemberRead"
+          },
+          "members": {
+            "items": {
+              "$ref": "#/$defs/MemberRead"
+            },
+            "type": "array",
+            "title": "Members"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "services",
+          "allow_series_ratings",
+          "countdown_seconds",
+          "plex_url",
+          "plex_configured",
+          "me",
+          "members",
+          "created_at"
+        ],
+        "title": "PartyRead",
+        "$defs": {
+          "MemberRead": {
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid",
+                "title": "Id"
+              },
+              "display_name": {
+                "type": "string",
+                "title": "Display Name"
+              },
+              "role": {
+                "$ref": "#/$defs/MemberRole"
+              },
+              "has_account": {
+                "type": "boolean",
+                "title": "Has Account"
+              },
+              "email": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Email"
+              },
+              "expires_at": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "format": "date-time"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Expires At"
+              }
+            },
+            "type": "object",
+            "required": [
+              "id",
+              "display_name",
+              "role",
+              "has_account"
+            ],
+            "title": "MemberRead"
+          },
+          "MemberRole": {
+            "type": "string",
+            "enum": [
+              "leader",
+              "member",
+              "guest"
+            ],
+            "title": "MemberRole"
+          }
+        }
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "current_sync",
+      "title": "Current Sync",
+      "description": "The party's open sync session, or null.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "party_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Party Id"
+          }
+        },
+        "required": [
+          "party_id"
+        ]
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "result": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/SessionRead"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Response Current Sync"
+          }
+        },
+        "required": [
+          "result"
+        ],
+        "$defs": {
+          "EntryKind": {
+            "type": "string",
+            "enum": [
+              "movie",
+              "tv"
+            ],
+            "title": "EntryKind"
+          },
+          "EntryRead": {
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid",
+                "title": "Id"
+              },
+              "kind": {
+                "$ref": "#/$defs/EntryKind"
+              },
+              "title": {
+                "type": "string",
+                "title": "Title"
+              },
+              "year": {
+                "anyOf": [
+                  {
+                    "type": "integer"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Year"
+              },
+              "season": {
+                "anyOf": [
+                  {
+                    "type": "integer"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Season"
+              },
+              "status": {
+                "$ref": "#/$defs/EntryStatus"
+              },
+              "service": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Service"
+              },
+              "tags": {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array",
+                "title": "Tags"
+              },
+              "runtime_minutes": {
+                "anyOf": [
+                  {
+                    "type": "integer"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Runtime Minutes"
+              },
+              "release_date": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "format": "date"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Release Date"
+              },
+              "watched_on": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "format": "date"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Watched On"
+              },
+              "notes": {
+                "type": "string",
+                "title": "Notes"
+              },
+              "poster_url": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Poster Url"
+              },
+              "tmdb_id": {
+                "anyOf": [
+                  {
+                    "type": "integer"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Tmdb Id"
+              },
+              "plex_key": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Plex Key"
+              },
+              "added_by_id": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Added By Id"
+              },
+              "created_at": {
+                "type": "string",
+                "format": "date-time",
+                "title": "Created At"
+              },
+              "ratings": {
+                "items": {
+                  "$ref": "#/$defs/RatingRead"
+                },
+                "type": "array",
+                "title": "Ratings"
+              },
+              "average": {
+                "anyOf": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Average"
+              },
+              "my_score": {
+                "anyOf": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "My Score"
+              },
+              "votes": {
+                "type": "integer",
+                "title": "Votes"
+              },
+              "voted": {
+                "type": "boolean",
+                "title": "Voted"
+              }
+            },
+            "type": "object",
+            "required": [
+              "id",
+              "kind",
+              "title",
+              "year",
+              "season",
+              "status",
+              "service",
+              "tags",
+              "runtime_minutes",
+              "release_date",
+              "watched_on",
+              "notes",
+              "poster_url",
+              "tmdb_id",
+              "plex_key",
+              "added_by_id",
+              "created_at",
+              "ratings",
+              "average",
+              "my_score",
+              "votes",
+              "voted"
+            ],
+            "title": "EntryRead"
+          },
+          "EntryStatus": {
+            "type": "string",
+            "enum": [
+              "deck",
+              "watched",
+              "abandoned"
+            ],
+            "title": "EntryStatus"
+          },
+          "ParticipantRead": {
+            "properties": {
+              "member_id": {
+                "type": "string",
+                "format": "uuid",
+                "title": "Member Id"
+              },
+              "display_name": {
+                "type": "string",
+                "title": "Display Name"
+              },
+              "ready": {
+                "type": "boolean",
+                "title": "Ready"
+              },
+              "active": {
+                "type": "boolean",
+                "title": "Active"
+              }
+            },
+            "type": "object",
+            "required": [
+              "member_id",
+              "display_name",
+              "ready",
+              "active"
+            ],
+            "title": "ParticipantRead"
+          },
+          "RatingRead": {
+            "properties": {
+              "member_id": {
+                "type": "string",
+                "format": "uuid",
+                "title": "Member Id"
+              },
+              "score": {
+                "type": "number",
+                "title": "Score"
+              }
+            },
+            "type": "object",
+            "required": [
+              "member_id",
+              "score"
+            ],
+            "title": "RatingRead"
+          },
+          "SessionRead": {
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid",
+                "title": "Id"
+              },
+              "state": {
+                "$ref": "#/$defs/SessionState"
+              },
+              "entry": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/EntryRead"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "countdown_seconds": {
+                "type": "integer",
+                "title": "Countdown Seconds"
+              },
+              "play_at": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "format": "date-time"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Play At"
+              },
+              "server_now": {
+                "type": "string",
+                "format": "date-time",
+                "title": "Server Now"
+              },
+              "participants": {
+                "items": {
+                  "$ref": "#/$defs/ParticipantRead"
+                },
+                "type": "array",
+                "title": "Participants"
+              },
+              "created_at": {
+                "type": "string",
+                "format": "date-time",
+                "title": "Created At"
+              }
+            },
+            "type": "object",
+            "required": [
+              "id",
+              "state",
+              "entry",
+              "countdown_seconds",
+              "play_at",
+              "server_now",
+              "participants",
+              "created_at"
+            ],
+            "title": "SessionRead"
+          },
+          "SessionState": {
+            "type": "string",
+            "enum": [
+              "lobby",
+              "countdown",
+              "playing",
+              "finished",
+              "cancelled"
+            ],
+            "title": "SessionState"
+          }
+        }
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "delete_entry",
+      "title": "Delete Entry",
+      "description": "Delete a title and its scores (leaders, or whoever added it).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "party_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Party Id"
+          },
+          "entry_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Entry Id"
+          }
+        },
+        "required": [
+          "party_id",
+          "entry_id"
+        ]
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "delete_party",
+      "title": "Delete Party",
+      "description": "Delete a party and everything in it: rankings, deck, links (leaders). Can't be undone.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "party_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Party Id"
+          }
+        },
+        "required": [
+          "party_id"
+        ]
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "fill_posters",
+      "title": "Fill Posters",
+      "description": "Look up posters on TMDB for up to 100 titles that have none (leaders). Call again\nto continue.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "party_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Party Id"
+          }
+        },
+        "required": [
+          "party_id"
+        ]
+      },
+      "outputSchema": {
+        "type": "object",
+        "additionalProperties": true,
+        "title": "Response Fill Posters"
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "finish_sync",
+      "title": "Finish Sync",
+      "description": "End the sync. With mark_watched (default) the title moves to the rankings, ready\nfor everyone's scores.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "party_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Party Id"
+          },
+          "session_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Session Id"
+          },
+          "mark_watched": {
+            "type": "boolean",
+            "title": "Mark Watched",
+            "default": true
+          }
+        },
+        "required": [
+          "party_id",
+          "session_id"
+        ]
+      },
+      "outputSchema": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "state": {
+            "$ref": "#/$defs/SessionState"
+          },
+          "entry": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/EntryRead"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "countdown_seconds": {
+            "type": "integer",
+            "title": "Countdown Seconds"
+          },
+          "play_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Play At"
+          },
+          "server_now": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Server Now"
+          },
+          "participants": {
+            "items": {
+              "$ref": "#/$defs/ParticipantRead"
+            },
+            "type": "array",
+            "title": "Participants"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "state",
+          "entry",
+          "countdown_seconds",
+          "play_at",
+          "server_now",
+          "participants",
+          "created_at"
+        ],
+        "title": "SessionRead",
+        "$defs": {
+          "EntryKind": {
+            "type": "string",
+            "enum": [
+              "movie",
+              "tv"
+            ],
+            "title": "EntryKind"
+          },
+          "EntryRead": {
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid",
+                "title": "Id"
+              },
+              "kind": {
+                "$ref": "#/$defs/EntryKind"
+              },
+              "title": {
+                "type": "string",
+                "title": "Title"
+              },
+              "year": {
+                "anyOf": [
+                  {
+                    "type": "integer"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Year"
+              },
+              "season": {
+                "anyOf": [
+                  {
+                    "type": "integer"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Season"
+              },
+              "status": {
+                "$ref": "#/$defs/EntryStatus"
+              },
+              "service": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Service"
+              },
+              "tags": {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array",
+                "title": "Tags"
+              },
+              "runtime_minutes": {
+                "anyOf": [
+                  {
+                    "type": "integer"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Runtime Minutes"
+              },
+              "release_date": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "format": "date"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Release Date"
+              },
+              "watched_on": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "format": "date"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Watched On"
+              },
+              "notes": {
+                "type": "string",
+                "title": "Notes"
+              },
+              "poster_url": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Poster Url"
+              },
+              "tmdb_id": {
+                "anyOf": [
+                  {
+                    "type": "integer"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Tmdb Id"
+              },
+              "plex_key": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Plex Key"
+              },
+              "added_by_id": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Added By Id"
+              },
+              "created_at": {
+                "type": "string",
+                "format": "date-time",
+                "title": "Created At"
+              },
+              "ratings": {
+                "items": {
+                  "$ref": "#/$defs/RatingRead"
+                },
+                "type": "array",
+                "title": "Ratings"
+              },
+              "average": {
+                "anyOf": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Average"
+              },
+              "my_score": {
+                "anyOf": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "My Score"
+              },
+              "votes": {
+                "type": "integer",
+                "title": "Votes"
+              },
+              "voted": {
+                "type": "boolean",
+                "title": "Voted"
+              }
+            },
+            "type": "object",
+            "required": [
+              "id",
+              "kind",
+              "title",
+              "year",
+              "season",
+              "status",
+              "service",
+              "tags",
+              "runtime_minutes",
+              "release_date",
+              "watched_on",
+              "notes",
+              "poster_url",
+              "tmdb_id",
+              "plex_key",
+              "added_by_id",
+              "created_at",
+              "ratings",
+              "average",
+              "my_score",
+              "votes",
+              "voted"
+            ],
+            "title": "EntryRead"
+          },
+          "EntryStatus": {
+            "type": "string",
+            "enum": [
+              "deck",
+              "watched",
+              "abandoned"
+            ],
+            "title": "EntryStatus"
+          },
+          "ParticipantRead": {
+            "properties": {
+              "member_id": {
+                "type": "string",
+                "format": "uuid",
+                "title": "Member Id"
+              },
+              "display_name": {
+                "type": "string",
+                "title": "Display Name"
+              },
+              "ready": {
+                "type": "boolean",
+                "title": "Ready"
+              },
+              "active": {
+                "type": "boolean",
+                "title": "Active"
+              }
+            },
+            "type": "object",
+            "required": [
+              "member_id",
+              "display_name",
+              "ready",
+              "active"
+            ],
+            "title": "ParticipantRead"
+          },
+          "RatingRead": {
+            "properties": {
+              "member_id": {
+                "type": "string",
+                "format": "uuid",
+                "title": "Member Id"
+              },
+              "score": {
+                "type": "number",
+                "title": "Score"
+              }
+            },
+            "type": "object",
+            "required": [
+              "member_id",
+              "score"
+            ],
+            "title": "RatingRead"
+          },
+          "SessionState": {
+            "type": "string",
+            "enum": [
+              "lobby",
+              "countdown",
+              "playing",
+              "finished",
+              "cancelled"
+            ],
+            "title": "SessionState"
+          }
+        }
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "get_entry",
+      "title": "Get Entry",
+      "description": "One title with its scores and votes.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "party_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Party Id"
+          },
+          "entry_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Entry Id"
+          }
+        },
+        "required": [
+          "party_id",
+          "entry_id"
+        ]
+      },
+      "outputSchema": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "kind": {
+            "$ref": "#/$defs/EntryKind"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "year": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Year"
+          },
+          "season": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Season"
+          },
+          "status": {
+            "$ref": "#/$defs/EntryStatus"
+          },
+          "service": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Service"
+          },
+          "tags": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Tags"
+          },
+          "runtime_minutes": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Runtime Minutes"
+          },
+          "release_date": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Release Date"
+          },
+          "watched_on": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Watched On"
+          },
+          "notes": {
+            "type": "string",
+            "title": "Notes"
+          },
+          "poster_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Poster Url"
+          },
+          "tmdb_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tmdb Id"
+          },
+          "plex_key": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Plex Key"
+          },
+          "added_by_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Added By Id"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "ratings": {
+            "items": {
+              "$ref": "#/$defs/RatingRead"
+            },
+            "type": "array",
+            "title": "Ratings"
+          },
+          "average": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Average"
+          },
+          "my_score": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "My Score"
+          },
+          "votes": {
+            "type": "integer",
+            "title": "Votes"
+          },
+          "voted": {
+            "type": "boolean",
+            "title": "Voted"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "kind",
+          "title",
+          "year",
+          "season",
+          "status",
+          "service",
+          "tags",
+          "runtime_minutes",
+          "release_date",
+          "watched_on",
+          "notes",
+          "poster_url",
+          "tmdb_id",
+          "plex_key",
+          "added_by_id",
+          "created_at",
+          "ratings",
+          "average",
+          "my_score",
+          "votes",
+          "voted"
+        ],
+        "title": "EntryRead",
+        "$defs": {
+          "EntryKind": {
+            "type": "string",
+            "enum": [
+              "movie",
+              "tv"
+            ],
+            "title": "EntryKind"
+          },
+          "EntryStatus": {
+            "type": "string",
+            "enum": [
+              "deck",
+              "watched",
+              "abandoned"
+            ],
+            "title": "EntryStatus"
+          },
+          "RatingRead": {
+            "properties": {
+              "member_id": {
+                "type": "string",
+                "format": "uuid",
+                "title": "Member Id"
+              },
+              "score": {
+                "type": "number",
+                "title": "Score"
+              }
+            },
+            "type": "object",
+            "required": [
+              "member_id",
+              "score"
+            ],
+            "title": "RatingRead"
+          }
+        }
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "get_party",
+      "title": "Get Party",
+      "description": "A party's settings and members, and who you are in it.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "party_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Party Id"
+          }
+        },
+        "required": [
+          "party_id"
+        ]
+      },
+      "outputSchema": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "services": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Services"
+          },
+          "allow_series_ratings": {
+            "type": "boolean",
+            "title": "Allow Series Ratings"
+          },
+          "countdown_seconds": {
+            "type": "integer",
+            "title": "Countdown Seconds"
+          },
+          "plex_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Plex Url"
+          },
+          "plex_configured": {
+            "type": "boolean",
+            "title": "Plex Configured"
+          },
+          "me": {
+            "$ref": "#/$defs/MemberRead"
+          },
+          "members": {
+            "items": {
+              "$ref": "#/$defs/MemberRead"
+            },
+            "type": "array",
+            "title": "Members"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "services",
+          "allow_series_ratings",
+          "countdown_seconds",
+          "plex_url",
+          "plex_configured",
+          "me",
+          "members",
+          "created_at"
+        ],
+        "title": "PartyRead",
+        "$defs": {
+          "MemberRead": {
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid",
+                "title": "Id"
+              },
+              "display_name": {
+                "type": "string",
+                "title": "Display Name"
+              },
+              "role": {
+                "$ref": "#/$defs/MemberRole"
+              },
+              "has_account": {
+                "type": "boolean",
+                "title": "Has Account"
+              },
+              "email": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Email"
+              },
+              "expires_at": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "format": "date-time"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Expires At"
+              }
+            },
+            "type": "object",
+            "required": [
+              "id",
+              "display_name",
+              "role",
+              "has_account"
+            ],
+            "title": "MemberRead"
+          },
+          "MemberRole": {
+            "type": "string",
+            "enum": [
+              "leader",
+              "member",
+              "guest"
+            ],
+            "title": "MemberRole"
+          }
+        }
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "get_sync",
+      "title": "Get Sync",
+      "description": "A sync session's state, participants and (during the countdown) when to press play.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "party_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Party Id"
+          },
+          "session_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Session Id"
+          }
+        },
+        "required": [
+          "party_id",
+          "session_id"
+        ]
+      },
+      "outputSchema": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "state": {
+            "$ref": "#/$defs/SessionState"
+          },
+          "entry": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/EntryRead"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "countdown_seconds": {
+            "type": "integer",
+            "title": "Countdown Seconds"
+          },
+          "play_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Play At"
+          },
+          "server_now": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Server Now"
+          },
+          "participants": {
+            "items": {
+              "$ref": "#/$defs/ParticipantRead"
+            },
+            "type": "array",
+            "title": "Participants"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "state",
+          "entry",
+          "countdown_seconds",
+          "play_at",
+          "server_now",
+          "participants",
+          "created_at"
+        ],
+        "title": "SessionRead",
+        "$defs": {
+          "EntryKind": {
+            "type": "string",
+            "enum": [
+              "movie",
+              "tv"
+            ],
+            "title": "EntryKind"
+          },
+          "EntryRead": {
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid",
+                "title": "Id"
+              },
+              "kind": {
+                "$ref": "#/$defs/EntryKind"
+              },
+              "title": {
+                "type": "string",
+                "title": "Title"
+              },
+              "year": {
+                "anyOf": [
+                  {
+                    "type": "integer"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Year"
+              },
+              "season": {
+                "anyOf": [
+                  {
+                    "type": "integer"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Season"
+              },
+              "status": {
+                "$ref": "#/$defs/EntryStatus"
+              },
+              "service": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Service"
+              },
+              "tags": {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array",
+                "title": "Tags"
+              },
+              "runtime_minutes": {
+                "anyOf": [
+                  {
+                    "type": "integer"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Runtime Minutes"
+              },
+              "release_date": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "format": "date"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Release Date"
+              },
+              "watched_on": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "format": "date"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Watched On"
+              },
+              "notes": {
+                "type": "string",
+                "title": "Notes"
+              },
+              "poster_url": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Poster Url"
+              },
+              "tmdb_id": {
+                "anyOf": [
+                  {
+                    "type": "integer"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Tmdb Id"
+              },
+              "plex_key": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Plex Key"
+              },
+              "added_by_id": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Added By Id"
+              },
+              "created_at": {
+                "type": "string",
+                "format": "date-time",
+                "title": "Created At"
+              },
+              "ratings": {
+                "items": {
+                  "$ref": "#/$defs/RatingRead"
+                },
+                "type": "array",
+                "title": "Ratings"
+              },
+              "average": {
+                "anyOf": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Average"
+              },
+              "my_score": {
+                "anyOf": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "My Score"
+              },
+              "votes": {
+                "type": "integer",
+                "title": "Votes"
+              },
+              "voted": {
+                "type": "boolean",
+                "title": "Voted"
+              }
+            },
+            "type": "object",
+            "required": [
+              "id",
+              "kind",
+              "title",
+              "year",
+              "season",
+              "status",
+              "service",
+              "tags",
+              "runtime_minutes",
+              "release_date",
+              "watched_on",
+              "notes",
+              "poster_url",
+              "tmdb_id",
+              "plex_key",
+              "added_by_id",
+              "created_at",
+              "ratings",
+              "average",
+              "my_score",
+              "votes",
+              "voted"
+            ],
+            "title": "EntryRead"
+          },
+          "EntryStatus": {
+            "type": "string",
+            "enum": [
+              "deck",
+              "watched",
+              "abandoned"
+            ],
+            "title": "EntryStatus"
+          },
+          "ParticipantRead": {
+            "properties": {
+              "member_id": {
+                "type": "string",
+                "format": "uuid",
+                "title": "Member Id"
+              },
+              "display_name": {
+                "type": "string",
+                "title": "Display Name"
+              },
+              "ready": {
+                "type": "boolean",
+                "title": "Ready"
+              },
+              "active": {
+                "type": "boolean",
+                "title": "Active"
+              }
+            },
+            "type": "object",
+            "required": [
+              "member_id",
+              "display_name",
+              "ready",
+              "active"
+            ],
+            "title": "ParticipantRead"
+          },
+          "RatingRead": {
+            "properties": {
+              "member_id": {
+                "type": "string",
+                "format": "uuid",
+                "title": "Member Id"
+              },
+              "score": {
+                "type": "number",
+                "title": "Score"
+              }
+            },
+            "type": "object",
+            "required": [
+              "member_id",
+              "score"
+            ],
+            "title": "RatingRead"
+          },
+          "SessionState": {
+            "type": "string",
+            "enum": [
+              "lobby",
+              "countdown",
+              "playing",
+              "finished",
+              "cancelled"
+            ],
+            "title": "SessionState"
+          }
+        }
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "import_notion_database",
+      "title": "Import Notion Database",
+      "description": "Import straight from a Notion database by id or link (leaders). Needs NOTION_TOKEN\non the server, with the database shared to that integration.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "party_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Party Id"
+          },
+          "database_id": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 32,
+            "title": "Database Id"
+          },
+          "dry_run": {
+            "type": "boolean",
+            "title": "Dry Run",
+            "default": false
+          },
+          "raters": {
+            "additionalProperties": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "type": "object",
+            "title": "Raters"
+          }
+        },
+        "required": [
+          "party_id",
+          "database_id"
+        ]
+      },
+      "outputSchema": {
+        "properties": {
+          "dry_run": {
+            "type": "boolean",
+            "title": "Dry Run"
+          },
+          "rows": {
+            "type": "integer",
+            "title": "Rows"
+          },
+          "created": {
+            "type": "integer",
+            "title": "Created"
+          },
+          "updated": {
+            "type": "integer",
+            "title": "Updated"
+          },
+          "skipped": {
+            "type": "integer",
+            "title": "Skipped"
+          },
+          "by_status": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "By Status"
+          },
+          "raters": {
+            "items": {
+              "$ref": "#/$defs/ImportRater"
+            },
+            "type": "array",
+            "title": "Raters"
+          },
+          "placeholders_created": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Placeholders Created"
+          },
+          "warnings": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Warnings"
+          }
+        },
+        "type": "object",
+        "required": [
+          "dry_run",
+          "rows",
+          "created",
+          "updated",
+          "skipped",
+          "by_status",
+          "raters",
+          "placeholders_created",
+          "warnings"
+        ],
+        "title": "ImportSummary",
+        "$defs": {
+          "ImportRater": {
+            "properties": {
+              "column": {
+                "type": "string",
+                "title": "Column"
+              },
+              "name": {
+                "type": "string",
+                "title": "Name"
+              },
+              "member_id": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Member Id"
+              }
+            },
+            "type": "object",
+            "required": [
+              "column",
+              "name"
+            ],
+            "title": "ImportRater"
+          }
+        }
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "import_notion_file",
+      "title": "Import Notion File",
+      "description": "Import a Notion movie tracker from a file (leaders). Try dry_run first: it reports\nthe rating columns it found and who they map to, without saving anything.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "party_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Party Id"
+          },
+          "file": {
+            "type": "string",
+            "contentEncoding": "base64",
+            "title": "File",
+            "description": "The image file, base64-encoded (PNG, JPEG, WebP or GIF)."
+          },
+          "dry_run": {
+            "type": "boolean",
+            "title": "Dry Run",
+            "default": false
+          },
+          "raters": {
+            "type": "string",
+            "title": "Raters",
+            "description": "JSON object: rating column -> member id, e.g. {\"Joe\u2019s Rating\": \"\u2026\"}",
+            "default": "{}"
+          }
+        },
+        "required": [
+          "party_id",
+          "file"
+        ]
+      },
+      "outputSchema": {
+        "properties": {
+          "dry_run": {
+            "type": "boolean",
+            "title": "Dry Run"
+          },
+          "rows": {
+            "type": "integer",
+            "title": "Rows"
+          },
+          "created": {
+            "type": "integer",
+            "title": "Created"
+          },
+          "updated": {
+            "type": "integer",
+            "title": "Updated"
+          },
+          "skipped": {
+            "type": "integer",
+            "title": "Skipped"
+          },
+          "by_status": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "By Status"
+          },
+          "raters": {
+            "items": {
+              "$ref": "#/$defs/ImportRater"
+            },
+            "type": "array",
+            "title": "Raters"
+          },
+          "placeholders_created": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Placeholders Created"
+          },
+          "warnings": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Warnings"
+          }
+        },
+        "type": "object",
+        "required": [
+          "dry_run",
+          "rows",
+          "created",
+          "updated",
+          "skipped",
+          "by_status",
+          "raters",
+          "placeholders_created",
+          "warnings"
+        ],
+        "title": "ImportSummary",
+        "$defs": {
+          "ImportRater": {
+            "properties": {
+              "column": {
+                "type": "string",
+                "title": "Column"
+              },
+              "name": {
+                "type": "string",
+                "title": "Name"
+              },
+              "member_id": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Member Id"
+              }
+            },
+            "type": "object",
+            "required": [
+              "column",
+              "name"
+            ],
+            "title": "ImportRater"
+          }
+        }
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "list_entries",
+      "title": "List Entries",
+      "description": "Everything the party tracks, with every member's score and the average. Filter by\nstatus (deck, watched, abandoned) and kind (movie, tv). Guests see watched titles.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "party_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Party Id"
+          },
+          "status": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/EntryStatus"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Status"
+          },
+          "kind": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/EntryKind"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Kind"
+          }
+        },
+        "required": [
+          "party_id"
+        ],
+        "$defs": {
+          "EntryKind": {
+            "type": "string",
+            "enum": [
+              "movie",
+              "tv"
+            ],
+            "title": "EntryKind"
+          },
+          "EntryStatus": {
+            "type": "string",
+            "enum": [
+              "deck",
+              "watched",
+              "abandoned"
+            ],
+            "title": "EntryStatus"
+          }
+        }
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "result": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/EntryRead"
+            },
+            "title": "Response List Entries"
+          }
+        },
+        "required": [
+          "result"
+        ],
+        "$defs": {
+          "EntryKind": {
+            "type": "string",
+            "enum": [
+              "movie",
+              "tv"
+            ],
+            "title": "EntryKind"
+          },
+          "EntryRead": {
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid",
+                "title": "Id"
+              },
+              "kind": {
+                "$ref": "#/$defs/EntryKind"
+              },
+              "title": {
+                "type": "string",
+                "title": "Title"
+              },
+              "year": {
+                "anyOf": [
+                  {
+                    "type": "integer"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Year"
+              },
+              "season": {
+                "anyOf": [
+                  {
+                    "type": "integer"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Season"
+              },
+              "status": {
+                "$ref": "#/$defs/EntryStatus"
+              },
+              "service": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Service"
+              },
+              "tags": {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array",
+                "title": "Tags"
+              },
+              "runtime_minutes": {
+                "anyOf": [
+                  {
+                    "type": "integer"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Runtime Minutes"
+              },
+              "release_date": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "format": "date"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Release Date"
+              },
+              "watched_on": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "format": "date"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Watched On"
+              },
+              "notes": {
+                "type": "string",
+                "title": "Notes"
+              },
+              "poster_url": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Poster Url"
+              },
+              "tmdb_id": {
+                "anyOf": [
+                  {
+                    "type": "integer"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Tmdb Id"
+              },
+              "plex_key": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Plex Key"
+              },
+              "added_by_id": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Added By Id"
+              },
+              "created_at": {
+                "type": "string",
+                "format": "date-time",
+                "title": "Created At"
+              },
+              "ratings": {
+                "items": {
+                  "$ref": "#/$defs/RatingRead"
+                },
+                "type": "array",
+                "title": "Ratings"
+              },
+              "average": {
+                "anyOf": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Average"
+              },
+              "my_score": {
+                "anyOf": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "My Score"
+              },
+              "votes": {
+                "type": "integer",
+                "title": "Votes"
+              },
+              "voted": {
+                "type": "boolean",
+                "title": "Voted"
+              }
+            },
+            "type": "object",
+            "required": [
+              "id",
+              "kind",
+              "title",
+              "year",
+              "season",
+              "status",
+              "service",
+              "tags",
+              "runtime_minutes",
+              "release_date",
+              "watched_on",
+              "notes",
+              "poster_url",
+              "tmdb_id",
+              "plex_key",
+              "added_by_id",
+              "created_at",
+              "ratings",
+              "average",
+              "my_score",
+              "votes",
+              "voted"
+            ],
+            "title": "EntryRead"
+          },
+          "EntryStatus": {
+            "type": "string",
+            "enum": [
+              "deck",
+              "watched",
+              "abandoned"
+            ],
+            "title": "EntryStatus"
+          },
+          "RatingRead": {
+            "properties": {
+              "member_id": {
+                "type": "string",
+                "format": "uuid",
+                "title": "Member Id"
+              },
+              "score": {
+                "type": "number",
+                "title": "Score"
+              }
+            },
+            "type": "object",
+            "required": [
+              "member_id",
+              "score"
+            ],
+            "title": "RatingRead"
+          }
+        }
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "list_invites",
+      "title": "List Invites",
+      "description": "The party's magic links (leaders). Links themselves are only shown when created.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "party_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Party Id"
+          }
+        },
+        "required": [
+          "party_id"
+        ]
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "result": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/InviteRead"
+            },
+            "title": "Response List Invites"
+          }
+        },
+        "required": [
+          "result"
+        ],
+        "$defs": {
+          "InviteRead": {
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid",
+                "title": "Id"
+              },
+              "role": {
+                "$ref": "#/$defs/MemberRole"
+              },
+              "label": {
+                "type": "string",
+                "title": "Label"
+              },
+              "prefix": {
+                "type": "string",
+                "title": "Prefix"
+              },
+              "expires_at": {
+                "type": "string",
+                "format": "date-time",
+                "title": "Expires At"
+              },
+              "max_uses": {
+                "anyOf": [
+                  {
+                    "type": "integer"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Max Uses"
+              },
+              "uses": {
+                "type": "integer",
+                "title": "Uses"
+              },
+              "revoked": {
+                "type": "boolean",
+                "title": "Revoked"
+              },
+              "created_at": {
+                "type": "string",
+                "format": "date-time",
+                "title": "Created At"
+              }
+            },
+            "type": "object",
+            "required": [
+              "id",
+              "role",
+              "label",
+              "prefix",
+              "expires_at",
+              "max_uses",
+              "uses",
+              "revoked",
+              "created_at"
+            ],
+            "title": "InviteRead"
+          },
+          "MemberRole": {
+            "type": "string",
+            "enum": [
+              "leader",
+              "member",
+              "guest"
+            ],
+            "title": "MemberRole"
+          }
+        }
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "list_parties",
+      "title": "List Parties",
+      "description": "The parties you're in, with your role and how much each one is tracking.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {}
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "result": {
+            "items": {
+              "$ref": "#/$defs/PartySummary"
+            },
+            "type": "array",
+            "title": "Response List Parties"
+          }
+        },
+        "required": [
+          "result"
+        ],
+        "$defs": {
+          "MemberRole": {
+            "type": "string",
+            "enum": [
+              "leader",
+              "member",
+              "guest"
+            ],
+            "title": "MemberRole"
+          },
+          "PartySummary": {
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid",
+                "title": "Id"
+              },
+              "name": {
+                "type": "string",
+                "title": "Name"
+              },
+              "services": {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array",
+                "title": "Services"
+              },
+              "member_count": {
+                "type": "integer",
+                "title": "Member Count"
+              },
+              "deck_count": {
+                "type": "integer",
+                "title": "Deck Count"
+              },
+              "watched_count": {
+                "type": "integer",
+                "title": "Watched Count"
+              },
+              "my_role": {
+                "$ref": "#/$defs/MemberRole"
+              }
+            },
+            "type": "object",
+            "required": [
+              "id",
+              "name",
+              "services",
+              "member_count",
+              "deck_count",
+              "watched_count",
+              "my_role"
+            ],
+            "title": "PartySummary"
+          }
+        }
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "list_services",
+      "title": "List Services",
+      "description": "Streaming services a party can pick (keys go in a party's `services`). Public.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {}
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "result": {
+            "items": {
+              "$ref": "#/$defs/ServiceRead"
+            },
+            "type": "array",
+            "title": "Response List Services"
+          }
+        },
+        "required": [
+          "result"
+        ],
+        "$defs": {
+          "ServiceRead": {
+            "properties": {
+              "key": {
+                "type": "string",
+                "title": "Key"
+              },
+              "label": {
+                "type": "string",
+                "title": "Label"
+              }
+            },
+            "type": "object",
+            "required": [
+              "key",
+              "label"
+            ],
+            "title": "ServiceRead"
+          }
+        }
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "public_config",
+      "title": "Public Config",
+      "description": "What this server supports (optional integrations, limits). Public.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {}
+      },
+      "outputSchema": {
+        "properties": {
+          "tmdb_enabled": {
+            "type": "boolean",
+            "title": "Tmdb Enabled"
+          },
+          "notion_api_enabled": {
+            "type": "boolean",
+            "title": "Notion Api Enabled"
+          },
+          "max_import_kb": {
+            "type": "integer",
+            "title": "Max Import Kb"
+          },
+          "max_guest_link_hours": {
+            "type": "integer",
+            "title": "Max Guest Link Hours"
+          }
+        },
+        "type": "object",
+        "required": [
+          "tmdb_enabled",
+          "notion_api_enabled",
+          "max_import_kb",
+          "max_guest_link_hours"
+        ],
+        "title": "PublicConfig",
+        "description": "What the SPA needs to know before it talks to the API (no auth)."
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "random_pick",
+      "title": "Random Pick",
+      "description": "Pick what to watch next. mode \"deck\" draws from the deck (each upvote adds a ticket\nwhen weighted); mode \"discover\" picks something that's neither on the deck nor watched,\nfrom the party's Plex server or TMDB (limited to the party's services).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "party_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Party Id"
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "deck",
+              "discover"
+            ],
+            "title": "Mode",
+            "default": "deck"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "any",
+              "movie",
+              "tv"
+            ],
+            "title": "Kind",
+            "default": "any"
+          },
+          "weighted": {
+            "type": "boolean",
+            "title": "Weighted",
+            "default": true
+          }
+        },
+        "required": [
+          "party_id"
+        ]
+      },
+      "outputSchema": {
+        "properties": {
+          "mode": {
+            "type": "string",
+            "enum": [
+              "deck",
+              "discover"
+            ],
+            "title": "Mode"
+          },
+          "entry": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/EntryRead"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "candidate": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/Candidate"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "pool_size": {
+            "type": "integer",
+            "title": "Pool Size"
+          }
+        },
+        "type": "object",
+        "required": [
+          "mode",
+          "pool_size"
+        ],
+        "title": "RandomResult",
+        "$defs": {
+          "Candidate": {
+            "properties": {
+              "source": {
+                "type": "string",
+                "enum": [
+                  "plex",
+                  "tmdb"
+                ],
+                "title": "Source"
+              },
+              "kind": {
+                "$ref": "#/$defs/EntryKind"
+              },
+              "title": {
+                "type": "string",
+                "title": "Title"
+              },
+              "year": {
+                "anyOf": [
+                  {
+                    "type": "integer"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Year"
+              },
+              "overview": {
+                "type": "string",
+                "title": "Overview",
+                "default": ""
+              },
+              "poster_url": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Poster Url"
+              },
+              "service": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Service"
+              },
+              "tmdb_id": {
+                "anyOf": [
+                  {
+                    "type": "integer"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Tmdb Id"
+              },
+              "plex_key": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Plex Key"
+              },
+              "runtime_minutes": {
+                "anyOf": [
+                  {
+                    "type": "integer"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Runtime Minutes"
+              }
+            },
+            "type": "object",
+            "required": [
+              "source",
+              "kind",
+              "title"
+            ],
+            "title": "Candidate",
+            "description": "A title from outside the party (Plex or TMDB)."
+          },
+          "EntryKind": {
+            "type": "string",
+            "enum": [
+              "movie",
+              "tv"
+            ],
+            "title": "EntryKind"
+          },
+          "EntryRead": {
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid",
+                "title": "Id"
+              },
+              "kind": {
+                "$ref": "#/$defs/EntryKind"
+              },
+              "title": {
+                "type": "string",
+                "title": "Title"
+              },
+              "year": {
+                "anyOf": [
+                  {
+                    "type": "integer"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Year"
+              },
+              "season": {
+                "anyOf": [
+                  {
+                    "type": "integer"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Season"
+              },
+              "status": {
+                "$ref": "#/$defs/EntryStatus"
+              },
+              "service": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Service"
+              },
+              "tags": {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array",
+                "title": "Tags"
+              },
+              "runtime_minutes": {
+                "anyOf": [
+                  {
+                    "type": "integer"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Runtime Minutes"
+              },
+              "release_date": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "format": "date"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Release Date"
+              },
+              "watched_on": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "format": "date"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Watched On"
+              },
+              "notes": {
+                "type": "string",
+                "title": "Notes"
+              },
+              "poster_url": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Poster Url"
+              },
+              "tmdb_id": {
+                "anyOf": [
+                  {
+                    "type": "integer"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Tmdb Id"
+              },
+              "plex_key": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Plex Key"
+              },
+              "added_by_id": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Added By Id"
+              },
+              "created_at": {
+                "type": "string",
+                "format": "date-time",
+                "title": "Created At"
+              },
+              "ratings": {
+                "items": {
+                  "$ref": "#/$defs/RatingRead"
+                },
+                "type": "array",
+                "title": "Ratings"
+              },
+              "average": {
+                "anyOf": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Average"
+              },
+              "my_score": {
+                "anyOf": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "My Score"
+              },
+              "votes": {
+                "type": "integer",
+                "title": "Votes"
+              },
+              "voted": {
+                "type": "boolean",
+                "title": "Voted"
+              }
+            },
+            "type": "object",
+            "required": [
+              "id",
+              "kind",
+              "title",
+              "year",
+              "season",
+              "status",
+              "service",
+              "tags",
+              "runtime_minutes",
+              "release_date",
+              "watched_on",
+              "notes",
+              "poster_url",
+              "tmdb_id",
+              "plex_key",
+              "added_by_id",
+              "created_at",
+              "ratings",
+              "average",
+              "my_score",
+              "votes",
+              "voted"
+            ],
+            "title": "EntryRead"
+          },
+          "EntryStatus": {
+            "type": "string",
+            "enum": [
+              "deck",
+              "watched",
+              "abandoned"
+            ],
+            "title": "EntryStatus"
+          },
+          "RatingRead": {
+            "properties": {
+              "member_id": {
+                "type": "string",
+                "format": "uuid",
+                "title": "Member Id"
+              },
+              "score": {
+                "type": "number",
+                "title": "Score"
+              }
+            },
+            "type": "object",
+            "required": [
+              "member_id",
+              "score"
+            ],
+            "title": "RatingRead"
+          }
+        }
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "rate_entry",
+      "title": "Rate Entry",
+      "description": "Give a watched title your score: 0 (didn't watch / fell asleep) to 10 (greatest of\nall time), one decimal place.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "party_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Party Id"
+          },
+          "entry_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Entry Id"
+          },
+          "score": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 10.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Score"
+          }
+        },
+        "required": [
+          "party_id",
+          "entry_id",
+          "score"
+        ]
+      },
+      "outputSchema": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "kind": {
+            "$ref": "#/$defs/EntryKind"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "year": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Year"
+          },
+          "season": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Season"
+          },
+          "status": {
+            "$ref": "#/$defs/EntryStatus"
+          },
+          "service": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Service"
+          },
+          "tags": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Tags"
+          },
+          "runtime_minutes": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Runtime Minutes"
+          },
+          "release_date": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Release Date"
+          },
+          "watched_on": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Watched On"
+          },
+          "notes": {
+            "type": "string",
+            "title": "Notes"
+          },
+          "poster_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Poster Url"
+          },
+          "tmdb_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tmdb Id"
+          },
+          "plex_key": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Plex Key"
+          },
+          "added_by_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Added By Id"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "ratings": {
+            "items": {
+              "$ref": "#/$defs/RatingRead"
+            },
+            "type": "array",
+            "title": "Ratings"
+          },
+          "average": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Average"
+          },
+          "my_score": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "My Score"
+          },
+          "votes": {
+            "type": "integer",
+            "title": "Votes"
+          },
+          "voted": {
+            "type": "boolean",
+            "title": "Voted"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "kind",
+          "title",
+          "year",
+          "season",
+          "status",
+          "service",
+          "tags",
+          "runtime_minutes",
+          "release_date",
+          "watched_on",
+          "notes",
+          "poster_url",
+          "tmdb_id",
+          "plex_key",
+          "added_by_id",
+          "created_at",
+          "ratings",
+          "average",
+          "my_score",
+          "votes",
+          "voted"
+        ],
+        "title": "EntryRead",
+        "$defs": {
+          "EntryKind": {
+            "type": "string",
+            "enum": [
+              "movie",
+              "tv"
+            ],
+            "title": "EntryKind"
+          },
+          "EntryStatus": {
+            "type": "string",
+            "enum": [
+              "deck",
+              "watched",
+              "abandoned"
+            ],
+            "title": "EntryStatus"
+          },
+          "RatingRead": {
+            "properties": {
+              "member_id": {
+                "type": "string",
+                "format": "uuid",
+                "title": "Member Id"
+              },
+              "score": {
+                "type": "number",
+                "title": "Score"
+              }
+            },
+            "type": "object",
+            "required": [
+              "member_id",
+              "score"
+            ],
+            "title": "RatingRead"
+          }
+        }
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "rate_entry_for_member",
+      "title": "Rate Entry For Member",
+      "description": "Score a title on behalf of a placeholder member, who has no account to do it\nthemselves (leaders).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "party_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Party Id"
+          },
+          "entry_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Entry Id"
+          },
+          "member_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Member Id"
+          },
+          "score": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 10.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Score"
+          }
+        },
+        "required": [
+          "party_id",
+          "entry_id",
+          "member_id",
+          "score"
+        ]
+      },
+      "outputSchema": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "kind": {
+            "$ref": "#/$defs/EntryKind"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "year": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Year"
+          },
+          "season": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Season"
+          },
+          "status": {
+            "$ref": "#/$defs/EntryStatus"
+          },
+          "service": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Service"
+          },
+          "tags": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Tags"
+          },
+          "runtime_minutes": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Runtime Minutes"
+          },
+          "release_date": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Release Date"
+          },
+          "watched_on": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Watched On"
+          },
+          "notes": {
+            "type": "string",
+            "title": "Notes"
+          },
+          "poster_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Poster Url"
+          },
+          "tmdb_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tmdb Id"
+          },
+          "plex_key": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Plex Key"
+          },
+          "added_by_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Added By Id"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "ratings": {
+            "items": {
+              "$ref": "#/$defs/RatingRead"
+            },
+            "type": "array",
+            "title": "Ratings"
+          },
+          "average": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Average"
+          },
+          "my_score": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "My Score"
+          },
+          "votes": {
+            "type": "integer",
+            "title": "Votes"
+          },
+          "voted": {
+            "type": "boolean",
+            "title": "Voted"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "kind",
+          "title",
+          "year",
+          "season",
+          "status",
+          "service",
+          "tags",
+          "runtime_minutes",
+          "release_date",
+          "watched_on",
+          "notes",
+          "poster_url",
+          "tmdb_id",
+          "plex_key",
+          "added_by_id",
+          "created_at",
+          "ratings",
+          "average",
+          "my_score",
+          "votes",
+          "voted"
+        ],
+        "title": "EntryRead",
+        "$defs": {
+          "EntryKind": {
+            "type": "string",
+            "enum": [
+              "movie",
+              "tv"
+            ],
+            "title": "EntryKind"
+          },
+          "EntryStatus": {
+            "type": "string",
+            "enum": [
+              "deck",
+              "watched",
+              "abandoned"
+            ],
+            "title": "EntryStatus"
+          },
+          "RatingRead": {
+            "properties": {
+              "member_id": {
+                "type": "string",
+                "format": "uuid",
+                "title": "Member Id"
+              },
+              "score": {
+                "type": "number",
+                "title": "Score"
+              }
+            },
+            "type": "object",
+            "required": [
+              "member_id",
+              "score"
+            ],
+            "title": "RatingRead"
+          }
+        }
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "remove_member",
+      "title": "Remove Member",
+      "description": "Remove someone from the party, ratings and all (leaders; anyone can remove themselves\nto leave).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "party_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Party Id"
+          },
+          "member_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Member Id"
+          }
+        },
+        "required": [
+          "party_id",
+          "member_id"
+        ]
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "remove_upvote",
+      "title": "Remove Upvote",
+      "description": "Take back your upvote.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "party_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Party Id"
+          },
+          "entry_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Entry Id"
+          }
+        },
+        "required": [
+          "party_id",
+          "entry_id"
+        ]
+      },
+      "outputSchema": {
+        "properties": {
+          "votes": {
+            "type": "integer",
+            "title": "Votes"
+          },
+          "voted": {
+            "type": "boolean",
+            "title": "Voted"
+          }
+        },
+        "type": "object",
+        "required": [
+          "votes",
+          "voted"
+        ],
+        "title": "VoteResult"
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "reset_sync",
+      "title": "Reset Sync",
+      "description": "Back to the lobby with nobody ready, e.g. to sync again after a pause.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "party_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Party Id"
+          },
+          "session_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Session Id"
+          }
+        },
+        "required": [
+          "party_id",
+          "session_id"
+        ]
+      },
+      "outputSchema": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "state": {
+            "$ref": "#/$defs/SessionState"
+          },
+          "entry": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/EntryRead"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "countdown_seconds": {
+            "type": "integer",
+            "title": "Countdown Seconds"
+          },
+          "play_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Play At"
+          },
+          "server_now": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Server Now"
+          },
+          "participants": {
+            "items": {
+              "$ref": "#/$defs/ParticipantRead"
+            },
+            "type": "array",
+            "title": "Participants"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "state",
+          "entry",
+          "countdown_seconds",
+          "play_at",
+          "server_now",
+          "participants",
+          "created_at"
+        ],
+        "title": "SessionRead",
+        "$defs": {
+          "EntryKind": {
+            "type": "string",
+            "enum": [
+              "movie",
+              "tv"
+            ],
+            "title": "EntryKind"
+          },
+          "EntryRead": {
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid",
+                "title": "Id"
+              },
+              "kind": {
+                "$ref": "#/$defs/EntryKind"
+              },
+              "title": {
+                "type": "string",
+                "title": "Title"
+              },
+              "year": {
+                "anyOf": [
+                  {
+                    "type": "integer"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Year"
+              },
+              "season": {
+                "anyOf": [
+                  {
+                    "type": "integer"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Season"
+              },
+              "status": {
+                "$ref": "#/$defs/EntryStatus"
+              },
+              "service": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Service"
+              },
+              "tags": {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array",
+                "title": "Tags"
+              },
+              "runtime_minutes": {
+                "anyOf": [
+                  {
+                    "type": "integer"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Runtime Minutes"
+              },
+              "release_date": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "format": "date"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Release Date"
+              },
+              "watched_on": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "format": "date"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Watched On"
+              },
+              "notes": {
+                "type": "string",
+                "title": "Notes"
+              },
+              "poster_url": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Poster Url"
+              },
+              "tmdb_id": {
+                "anyOf": [
+                  {
+                    "type": "integer"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Tmdb Id"
+              },
+              "plex_key": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Plex Key"
+              },
+              "added_by_id": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Added By Id"
+              },
+              "created_at": {
+                "type": "string",
+                "format": "date-time",
+                "title": "Created At"
+              },
+              "ratings": {
+                "items": {
+                  "$ref": "#/$defs/RatingRead"
+                },
+                "type": "array",
+                "title": "Ratings"
+              },
+              "average": {
+                "anyOf": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Average"
+              },
+              "my_score": {
+                "anyOf": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "My Score"
+              },
+              "votes": {
+                "type": "integer",
+                "title": "Votes"
+              },
+              "voted": {
+                "type": "boolean",
+                "title": "Voted"
+              }
+            },
+            "type": "object",
+            "required": [
+              "id",
+              "kind",
+              "title",
+              "year",
+              "season",
+              "status",
+              "service",
+              "tags",
+              "runtime_minutes",
+              "release_date",
+              "watched_on",
+              "notes",
+              "poster_url",
+              "tmdb_id",
+              "plex_key",
+              "added_by_id",
+              "created_at",
+              "ratings",
+              "average",
+              "my_score",
+              "votes",
+              "voted"
+            ],
+            "title": "EntryRead"
+          },
+          "EntryStatus": {
+            "type": "string",
+            "enum": [
+              "deck",
+              "watched",
+              "abandoned"
+            ],
+            "title": "EntryStatus"
+          },
+          "ParticipantRead": {
+            "properties": {
+              "member_id": {
+                "type": "string",
+                "format": "uuid",
+                "title": "Member Id"
+              },
+              "display_name": {
+                "type": "string",
+                "title": "Display Name"
+              },
+              "ready": {
+                "type": "boolean",
+                "title": "Ready"
+              },
+              "active": {
+                "type": "boolean",
+                "title": "Active"
+              }
+            },
+            "type": "object",
+            "required": [
+              "member_id",
+              "display_name",
+              "ready",
+              "active"
+            ],
+            "title": "ParticipantRead"
+          },
+          "RatingRead": {
+            "properties": {
+              "member_id": {
+                "type": "string",
+                "format": "uuid",
+                "title": "Member Id"
+              },
+              "score": {
+                "type": "number",
+                "title": "Score"
+              }
+            },
+            "type": "object",
+            "required": [
+              "member_id",
+              "score"
+            ],
+            "title": "RatingRead"
+          },
+          "SessionState": {
+            "type": "string",
+            "enum": [
+              "lobby",
+              "countdown",
+              "playing",
+              "finished",
+              "cancelled"
+            ],
+            "title": "SessionState"
+          }
+        }
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "revoke_invite",
+      "title": "Revoke Invite",
+      "description": "Turn a magic link off (leaders). Guests who already joined keep access until it\nwould have expired; remove them as members to cut them off now.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "party_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Party Id"
+          },
+          "invite_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Invite Id"
+          }
+        },
+        "required": [
+          "party_id",
+          "invite_id"
+        ]
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "search_titles",
+      "title": "Search Titles",
+      "description": "Search for titles to add: the party's Plex libraries and/or TMDB, whichever are set up.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "party_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Party Id"
+          },
+          "q": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200,
+            "title": "Q"
+          }
+        },
+        "required": [
+          "party_id",
+          "q"
+        ]
+      },
+      "outputSchema": {
+        "properties": {
+          "results": {
+            "items": {
+              "$ref": "#/$defs/Candidate"
+            },
+            "type": "array",
+            "title": "Results"
+          },
+          "sources": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Sources"
+          }
+        },
+        "type": "object",
+        "required": [
+          "results",
+          "sources"
+        ],
+        "title": "SearchResults",
+        "$defs": {
+          "Candidate": {
+            "properties": {
+              "source": {
+                "type": "string",
+                "enum": [
+                  "plex",
+                  "tmdb"
+                ],
+                "title": "Source"
+              },
+              "kind": {
+                "$ref": "#/$defs/EntryKind"
+              },
+              "title": {
+                "type": "string",
+                "title": "Title"
+              },
+              "year": {
+                "anyOf": [
+                  {
+                    "type": "integer"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Year"
+              },
+              "overview": {
+                "type": "string",
+                "title": "Overview",
+                "default": ""
+              },
+              "poster_url": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Poster Url"
+              },
+              "service": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Service"
+              },
+              "tmdb_id": {
+                "anyOf": [
+                  {
+                    "type": "integer"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Tmdb Id"
+              },
+              "plex_key": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Plex Key"
+              },
+              "runtime_minutes": {
+                "anyOf": [
+                  {
+                    "type": "integer"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Runtime Minutes"
+              }
+            },
+            "type": "object",
+            "required": [
+              "source",
+              "kind",
+              "title"
+            ],
+            "title": "Candidate",
+            "description": "A title from outside the party (Plex or TMDB)."
+          },
+          "EntryKind": {
+            "type": "string",
+            "enum": [
+              "movie",
+              "tv"
+            ],
+            "title": "EntryKind"
+          }
+        }
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "start_sync",
+      "title": "Start Sync",
+      "description": "Open a sync for a title (entry_id, or a discover candidate that's put on the deck\nfirst). Members then mark themselves ready; when everyone is, the countdown starts.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "party_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Party Id"
+          },
+          "entry_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Entry Id"
+          },
+          "candidate": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/Candidate"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "party_id"
+        ],
+        "$defs": {
+          "Candidate": {
+            "properties": {
+              "source": {
+                "type": "string",
+                "enum": [
+                  "plex",
+                  "tmdb"
+                ],
+                "title": "Source"
+              },
+              "kind": {
+                "$ref": "#/$defs/EntryKind"
+              },
+              "title": {
+                "type": "string",
+                "title": "Title"
+              },
+              "year": {
+                "anyOf": [
+                  {
+                    "type": "integer"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Year"
+              },
+              "overview": {
+                "type": "string",
+                "title": "Overview",
+                "default": ""
+              },
+              "poster_url": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Poster Url"
+              },
+              "service": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Service"
+              },
+              "tmdb_id": {
+                "anyOf": [
+                  {
+                    "type": "integer"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Tmdb Id"
+              },
+              "plex_key": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Plex Key"
+              },
+              "runtime_minutes": {
+                "anyOf": [
+                  {
+                    "type": "integer"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Runtime Minutes"
+              }
+            },
+            "type": "object",
+            "required": [
+              "source",
+              "kind",
+              "title"
+            ],
+            "title": "Candidate",
+            "description": "A title from outside the party (Plex or TMDB)."
+          },
+          "EntryKind": {
+            "type": "string",
+            "enum": [
+              "movie",
+              "tv"
+            ],
+            "title": "EntryKind"
+          }
+        }
+      },
+      "outputSchema": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "state": {
+            "$ref": "#/$defs/SessionState"
+          },
+          "entry": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/EntryRead"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "countdown_seconds": {
+            "type": "integer",
+            "title": "Countdown Seconds"
+          },
+          "play_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Play At"
+          },
+          "server_now": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Server Now"
+          },
+          "participants": {
+            "items": {
+              "$ref": "#/$defs/ParticipantRead"
+            },
+            "type": "array",
+            "title": "Participants"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "state",
+          "entry",
+          "countdown_seconds",
+          "play_at",
+          "server_now",
+          "participants",
+          "created_at"
+        ],
+        "title": "SessionRead",
+        "$defs": {
+          "EntryKind": {
+            "type": "string",
+            "enum": [
+              "movie",
+              "tv"
+            ],
+            "title": "EntryKind"
+          },
+          "EntryRead": {
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid",
+                "title": "Id"
+              },
+              "kind": {
+                "$ref": "#/$defs/EntryKind"
+              },
+              "title": {
+                "type": "string",
+                "title": "Title"
+              },
+              "year": {
+                "anyOf": [
+                  {
+                    "type": "integer"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Year"
+              },
+              "season": {
+                "anyOf": [
+                  {
+                    "type": "integer"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Season"
+              },
+              "status": {
+                "$ref": "#/$defs/EntryStatus"
+              },
+              "service": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Service"
+              },
+              "tags": {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array",
+                "title": "Tags"
+              },
+              "runtime_minutes": {
+                "anyOf": [
+                  {
+                    "type": "integer"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Runtime Minutes"
+              },
+              "release_date": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "format": "date"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Release Date"
+              },
+              "watched_on": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "format": "date"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Watched On"
+              },
+              "notes": {
+                "type": "string",
+                "title": "Notes"
+              },
+              "poster_url": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Poster Url"
+              },
+              "tmdb_id": {
+                "anyOf": [
+                  {
+                    "type": "integer"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Tmdb Id"
+              },
+              "plex_key": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Plex Key"
+              },
+              "added_by_id": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Added By Id"
+              },
+              "created_at": {
+                "type": "string",
+                "format": "date-time",
+                "title": "Created At"
+              },
+              "ratings": {
+                "items": {
+                  "$ref": "#/$defs/RatingRead"
+                },
+                "type": "array",
+                "title": "Ratings"
+              },
+              "average": {
+                "anyOf": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Average"
+              },
+              "my_score": {
+                "anyOf": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "My Score"
+              },
+              "votes": {
+                "type": "integer",
+                "title": "Votes"
+              },
+              "voted": {
+                "type": "boolean",
+                "title": "Voted"
+              }
+            },
+            "type": "object",
+            "required": [
+              "id",
+              "kind",
+              "title",
+              "year",
+              "season",
+              "status",
+              "service",
+              "tags",
+              "runtime_minutes",
+              "release_date",
+              "watched_on",
+              "notes",
+              "poster_url",
+              "tmdb_id",
+              "plex_key",
+              "added_by_id",
+              "created_at",
+              "ratings",
+              "average",
+              "my_score",
+              "votes",
+              "voted"
+            ],
+            "title": "EntryRead"
+          },
+          "EntryStatus": {
+            "type": "string",
+            "enum": [
+              "deck",
+              "watched",
+              "abandoned"
+            ],
+            "title": "EntryStatus"
+          },
+          "ParticipantRead": {
+            "properties": {
+              "member_id": {
+                "type": "string",
+                "format": "uuid",
+                "title": "Member Id"
+              },
+              "display_name": {
+                "type": "string",
+                "title": "Display Name"
+              },
+              "ready": {
+                "type": "boolean",
+                "title": "Ready"
+              },
+              "active": {
+                "type": "boolean",
+                "title": "Active"
+              }
+            },
+            "type": "object",
+            "required": [
+              "member_id",
+              "display_name",
+              "ready",
+              "active"
+            ],
+            "title": "ParticipantRead"
+          },
+          "RatingRead": {
+            "properties": {
+              "member_id": {
+                "type": "string",
+                "format": "uuid",
+                "title": "Member Id"
+              },
+              "score": {
+                "type": "number",
+                "title": "Score"
+              }
+            },
+            "type": "object",
+            "required": [
+              "member_id",
+              "score"
+            ],
+            "title": "RatingRead"
+          },
+          "SessionState": {
+            "type": "string",
+            "enum": [
+              "lobby",
+              "countdown",
+              "playing",
+              "finished",
+              "cancelled"
+            ],
+            "title": "SessionState"
+          }
+        }
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "test_plex",
+      "title": "Test Plex",
+      "description": "Check the party's Plex connection and list its movie and TV libraries (leaders).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "party_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Party Id"
+          }
+        },
+        "required": [
+          "party_id"
+        ]
+      },
+      "outputSchema": {
+        "properties": {
+          "ok": {
+            "type": "boolean",
+            "title": "Ok"
+          },
+          "server_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Server Name"
+          },
+          "libraries": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Libraries"
+          },
+          "error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error"
+          }
+        },
+        "type": "object",
+        "required": [
+          "ok"
+        ],
+        "title": "PlexStatus"
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "unrate_entry",
+      "title": "Unrate Entry",
+      "description": "Take your score off a title.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "party_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Party Id"
+          },
+          "entry_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Entry Id"
+          }
+        },
+        "required": [
+          "party_id",
+          "entry_id"
+        ]
+      },
+      "outputSchema": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "kind": {
+            "$ref": "#/$defs/EntryKind"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "year": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Year"
+          },
+          "season": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Season"
+          },
+          "status": {
+            "$ref": "#/$defs/EntryStatus"
+          },
+          "service": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Service"
+          },
+          "tags": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Tags"
+          },
+          "runtime_minutes": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Runtime Minutes"
+          },
+          "release_date": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Release Date"
+          },
+          "watched_on": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Watched On"
+          },
+          "notes": {
+            "type": "string",
+            "title": "Notes"
+          },
+          "poster_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Poster Url"
+          },
+          "tmdb_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tmdb Id"
+          },
+          "plex_key": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Plex Key"
+          },
+          "added_by_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Added By Id"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "ratings": {
+            "items": {
+              "$ref": "#/$defs/RatingRead"
+            },
+            "type": "array",
+            "title": "Ratings"
+          },
+          "average": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Average"
+          },
+          "my_score": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "My Score"
+          },
+          "votes": {
+            "type": "integer",
+            "title": "Votes"
+          },
+          "voted": {
+            "type": "boolean",
+            "title": "Voted"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "kind",
+          "title",
+          "year",
+          "season",
+          "status",
+          "service",
+          "tags",
+          "runtime_minutes",
+          "release_date",
+          "watched_on",
+          "notes",
+          "poster_url",
+          "tmdb_id",
+          "plex_key",
+          "added_by_id",
+          "created_at",
+          "ratings",
+          "average",
+          "my_score",
+          "votes",
+          "voted"
+        ],
+        "title": "EntryRead",
+        "$defs": {
+          "EntryKind": {
+            "type": "string",
+            "enum": [
+              "movie",
+              "tv"
+            ],
+            "title": "EntryKind"
+          },
+          "EntryStatus": {
+            "type": "string",
+            "enum": [
+              "deck",
+              "watched",
+              "abandoned"
+            ],
+            "title": "EntryStatus"
+          },
+          "RatingRead": {
+            "properties": {
+              "member_id": {
+                "type": "string",
+                "format": "uuid",
+                "title": "Member Id"
+              },
+              "score": {
+                "type": "number",
+                "title": "Score"
+              }
+            },
+            "type": "object",
+            "required": [
+              "member_id",
+              "score"
+            ],
+            "title": "RatingRead"
+          }
+        }
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "update_entry",
+      "title": "Update Entry",
+      "description": "Edit a title, or move it: status deck -> watched logs a watch; abandoned means you\ngave up on it. Only the fields you send change.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "party_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Party Id"
+          },
+          "entry_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Entry Id"
+          },
+          "title": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 300,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title"
+          },
+          "year": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 2100.0,
+                "minimum": 1870.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Year"
+          },
+          "season": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 100.0,
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Season"
+          },
+          "status": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/EntryStatus"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "service": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 40
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Service"
+          },
+          "tags": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array",
+                "maxItems": 20
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tags"
+          },
+          "runtime_minutes": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 1000.0,
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Runtime Minutes"
+          },
+          "release_date": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Release Date"
+          },
+          "watched_on": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Watched On"
+          },
+          "notes": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 5000
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Notes"
+          },
+          "poster_url": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 500
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Poster Url"
+          }
+        },
+        "required": [
+          "party_id",
+          "entry_id"
+        ],
+        "$defs": {
+          "EntryStatus": {
+            "type": "string",
+            "enum": [
+              "deck",
+              "watched",
+              "abandoned"
+            ],
+            "title": "EntryStatus"
+          }
+        }
+      },
+      "outputSchema": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "kind": {
+            "$ref": "#/$defs/EntryKind"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "year": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Year"
+          },
+          "season": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Season"
+          },
+          "status": {
+            "$ref": "#/$defs/EntryStatus"
+          },
+          "service": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Service"
+          },
+          "tags": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Tags"
+          },
+          "runtime_minutes": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Runtime Minutes"
+          },
+          "release_date": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Release Date"
+          },
+          "watched_on": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Watched On"
+          },
+          "notes": {
+            "type": "string",
+            "title": "Notes"
+          },
+          "poster_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Poster Url"
+          },
+          "tmdb_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tmdb Id"
+          },
+          "plex_key": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Plex Key"
+          },
+          "added_by_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Added By Id"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "ratings": {
+            "items": {
+              "$ref": "#/$defs/RatingRead"
+            },
+            "type": "array",
+            "title": "Ratings"
+          },
+          "average": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Average"
+          },
+          "my_score": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "My Score"
+          },
+          "votes": {
+            "type": "integer",
+            "title": "Votes"
+          },
+          "voted": {
+            "type": "boolean",
+            "title": "Voted"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "kind",
+          "title",
+          "year",
+          "season",
+          "status",
+          "service",
+          "tags",
+          "runtime_minutes",
+          "release_date",
+          "watched_on",
+          "notes",
+          "poster_url",
+          "tmdb_id",
+          "plex_key",
+          "added_by_id",
+          "created_at",
+          "ratings",
+          "average",
+          "my_score",
+          "votes",
+          "voted"
+        ],
+        "title": "EntryRead",
+        "$defs": {
+          "EntryKind": {
+            "type": "string",
+            "enum": [
+              "movie",
+              "tv"
+            ],
+            "title": "EntryKind"
+          },
+          "EntryStatus": {
+            "type": "string",
+            "enum": [
+              "deck",
+              "watched",
+              "abandoned"
+            ],
+            "title": "EntryStatus"
+          },
+          "RatingRead": {
+            "properties": {
+              "member_id": {
+                "type": "string",
+                "format": "uuid",
+                "title": "Member Id"
+              },
+              "score": {
+                "type": "number",
+                "title": "Score"
+              }
+            },
+            "type": "object",
+            "required": [
+              "member_id",
+              "score"
+            ],
+            "title": "RatingRead"
+          }
+        }
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "update_member",
+      "title": "Update Member",
+      "description": "Rename a member, make them a leader (or not), or attach a placeholder to an account\nby email so its ratings become theirs (leaders; anyone may rename themselves).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "party_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Party Id"
+          },
+          "member_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Member Id"
+          },
+          "display_name": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 80,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Display Name"
+          },
+          "role": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "member",
+                  "leader"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Role"
+          },
+          "claim_email": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 320
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Claim Email"
+          }
+        },
+        "required": [
+          "party_id",
+          "member_id"
+        ]
+      },
+      "outputSchema": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "display_name": {
+            "type": "string",
+            "title": "Display Name"
+          },
+          "role": {
+            "$ref": "#/$defs/MemberRole"
+          },
+          "has_account": {
+            "type": "boolean",
+            "title": "Has Account"
+          },
+          "email": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Email"
+          },
+          "expires_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expires At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "display_name",
+          "role",
+          "has_account"
+        ],
+        "title": "MemberRead",
+        "$defs": {
+          "MemberRole": {
+            "type": "string",
+            "enum": [
+              "leader",
+              "member",
+              "guest"
+            ],
+            "title": "MemberRole"
+          }
+        }
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "update_party",
+      "title": "Update Party",
+      "description": "Change a party's name, services, TV ranking rule, countdown or Plex connection\n(leaders). Only the fields you send change.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "party_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Party Id"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 120,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          },
+          "services": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array",
+                "maxItems": 12
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Services"
+          },
+          "allow_series_ratings": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Allow Series Ratings"
+          },
+          "countdown_seconds": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 30.0,
+                "minimum": 3.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Countdown Seconds"
+          },
+          "plex_url": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 500
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Plex Url"
+          },
+          "plex_token": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 200
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Plex Token"
+          }
+        },
+        "required": [
+          "party_id"
+        ]
+      },
+      "outputSchema": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "services": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Services"
+          },
+          "allow_series_ratings": {
+            "type": "boolean",
+            "title": "Allow Series Ratings"
+          },
+          "countdown_seconds": {
+            "type": "integer",
+            "title": "Countdown Seconds"
+          },
+          "plex_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Plex Url"
+          },
+          "plex_configured": {
+            "type": "boolean",
+            "title": "Plex Configured"
+          },
+          "me": {
+            "$ref": "#/$defs/MemberRead"
+          },
+          "members": {
+            "items": {
+              "$ref": "#/$defs/MemberRead"
+            },
+            "type": "array",
+            "title": "Members"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "services",
+          "allow_series_ratings",
+          "countdown_seconds",
+          "plex_url",
+          "plex_configured",
+          "me",
+          "members",
+          "created_at"
+        ],
+        "title": "PartyRead",
+        "$defs": {
+          "MemberRead": {
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid",
+                "title": "Id"
+              },
+              "display_name": {
+                "type": "string",
+                "title": "Display Name"
+              },
+              "role": {
+                "$ref": "#/$defs/MemberRole"
+              },
+              "has_account": {
+                "type": "boolean",
+                "title": "Has Account"
+              },
+              "email": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Email"
+              },
+              "expires_at": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "format": "date-time"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Expires At"
+              }
+            },
+            "type": "object",
+            "required": [
+              "id",
+              "display_name",
+              "role",
+              "has_account"
+            ],
+            "title": "MemberRead"
+          },
+          "MemberRole": {
+            "type": "string",
+            "enum": [
+              "leader",
+              "member",
+              "guest"
+            ],
+            "title": "MemberRole"
+          }
+        }
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "upvote_entry",
+      "title": "Upvote Entry",
+      "description": "Upvote a title on the deck (once per member).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "party_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Party Id"
+          },
+          "entry_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Entry Id"
+          }
+        },
+        "required": [
+          "party_id",
+          "entry_id"
+        ]
+      },
+      "outputSchema": {
+        "properties": {
+          "votes": {
+            "type": "integer",
+            "title": "Votes"
+          },
+          "voted": {
+            "type": "boolean",
+            "title": "Voted"
+          }
+        },
+        "type": "object",
+        "required": [
+          "votes",
+          "voted"
+        ],
+        "title": "VoteResult"
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "whoami",
+      "title": "Me",
+      "description": "The authenticated user.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {}
+      },
+      "outputSchema": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "email": {
+            "type": "string",
+            "format": "email",
+            "title": "Email"
+          },
+          "display_name": {
+            "type": "string",
+            "title": "Display Name"
+          },
+          "is_active": {
+            "type": "boolean",
+            "title": "Is Active"
+          },
+          "is_admin": {
+            "type": "boolean",
+            "title": "Is Admin"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "email",
+          "display_name",
+          "is_active",
+          "is_admin",
+          "created_at"
+        ],
+        "title": "UserRead"
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "openWorldHint": false
+      }
+    }
+  ]
+}

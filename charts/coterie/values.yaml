@@ -1,0 +1,190 @@
+# Default values for the Coterie chart.
+
+nameOverride: ""
+fullnameOverride: ""
+
+image:
+  # -- Backend image: serves the REST API and runs migrations.
+  backend: ghcr.io/zollo/coterie-backend
+  # -- Frontend image: the React SPA served by nginx.
+  frontend: ghcr.io/zollo/coterie-frontend
+  # -- Tag for both images. Defaults to the chart appVersion (the release a
+  # published chart was cut from), or "latest" from a source checkout.
+  tag: ""
+  pullPolicy: IfNotPresent
+
+imagePullSecrets: []
+
+# -- Non-secret settings, rendered into a ConfigMap as environment variables
+# (see .env.example). POSTGRES_HOST/PORT/DB/USER are set by the chart from the
+# postgresql section below.
+config:
+  COTERIE_ENV: production
+  # Comma-separated browser origins; set to the public URL(s), e.g. https://coterie.example.com
+  CORS_ORIGINS: ""
+  # Public URL (magic links point here), e.g. https://coterie.example.com
+  COTERIE_PUBLIC_URL: ""
+  ACCESS_TOKEN_EXPIRE_MINUTES: "1440"
+  JWT_ALGORITHM: HS256
+  ALLOW_REGISTRATION: "true"
+  # Comma-separated emails that become admins on sign-in.
+  # Or: kubectl exec ... -- python -m app.manage admin <email>
+  ADMIN_EMAILS: ""
+  # Longest a guest magic link may last, in hours.
+  MAX_GUEST_LINK_HOURS: "336"
+  TMDB_REGION: US
+  MAX_IMPORT_KB: "2048"
+
+# -- Name of an existing Secret with the sensitive settings. Keys: SECRET_KEY,
+# POSTGRES_PASSWORD, and optionally TMDB_API_KEY (posters, search, "something
+# new") and NOTION_TOKEN (import straight from a Notion database). When empty the
+# chart creates a Secret from `secrets` below.
+existingSecret: ""
+
+# -- Sensitive settings, used only when existingSecret is empty. Prefer an
+# existingSecret created out-of-band so secrets never sit in a values file.
+secrets: {}
+#  SECRET_KEY: "<openssl rand -hex 32>"
+#  POSTGRES_PASSWORD: "<openssl rand -hex 16>"
+#  TMDB_API_KEY: ""
+#  NOTION_TOKEN: ""
+
+backend:
+  replicaCount: 2
+  # -- Run `alembic upgrade head` in an init container before the API starts
+  # (retries while the database comes up).
+  migrate: true
+  podAnnotations: {}
+  podSecurityContext:
+    runAsNonRoot: true
+    runAsUser: 1000
+    runAsGroup: 1000
+    fsGroup: 1000
+    seccompProfile:
+      type: RuntimeDefault
+  securityContext:
+    allowPrivilegeEscalation: false
+    readOnlyRootFilesystem: true
+    capabilities:
+      drop: [ALL]
+  resources:
+    requests:
+      cpu: 100m
+      memory: 256Mi
+    limits:
+      memory: 512Mi
+  readinessProbe:
+    httpGet:
+      path: /api/health/ready
+      port: http
+    initialDelaySeconds: 5
+    periodSeconds: 15
+  livenessProbe:
+    httpGet:
+      path: /api/health
+      port: http
+    initialDelaySeconds: 15
+    periodSeconds: 20
+  nodeSelector: {}
+  tolerations: []
+  affinity: {}
+  topologySpreadConstraints: []
+
+frontend:
+  replicaCount: 2
+  podAnnotations: {}
+  # nginx starts as root and drops to the nginx user, so no runAsNonRoot here.
+  podSecurityContext:
+    seccompProfile:
+      type: RuntimeDefault
+  securityContext:
+    allowPrivilegeEscalation: false
+  resources:
+    requests:
+      cpu: 10m
+      memory: 32Mi
+    limits:
+      memory: 128Mi
+  readinessProbe:
+    httpGet:
+      path: /
+      port: http
+    periodSeconds: 15
+  livenessProbe:
+    httpGet:
+      path: /
+      port: http
+    periodSeconds: 30
+  nodeSelector: {}
+  tolerations: []
+  affinity: {}
+  topologySpreadConstraints: []
+
+service:
+  backendPort: 8000
+  frontendPort: 80
+
+ingress:
+  enabled: false
+  className: ""
+  # ingress-nginx caps request bodies at 1m by default; Notion imports can be up
+  # to MAX_IMPORT_KB, e.g. nginx.ingress.kubernetes.io/proxy-body-size: 4m
+  annotations: {}
+  # -- Hostnames. Each gets /api, /mcp, /docs, /redoc, /openapi.json -> backend and
+  # everything else -> frontend. /mcp is the MCP server for AI assistants; clients
+  # that only take a URL send their API key as ?key=, so consider keeping query
+  # strings out of the ingress controller's access log.
+  hosts:
+    - coterie.example.com
+  tls: []
+  #  - secretName: coterie-tls
+  #    hosts: [coterie.example.com]
+
+# Bundled PostgreSQL (single instance, StatefulSet + PVC). It holds all durable
+# data: users, parties, rankings, the deck and syncs.
+postgresql:
+  enabled: true
+  image: postgres:16-alpine
+  user: coterie
+  database: coterie
+  persistence:
+    # -- StorageClass for the data PVC ("" = cluster default).
+    storageClass: ""
+    size: 5Gi
+  resources:
+    requests:
+      cpu: 50m
+      memory: 128Mi
+    limits:
+      memory: 512Mi
+  nodeSelector: {}
+  tolerations: []
+  affinity: {}
+  # Nightly pg_dump (custom format) to a separate volume, e.g. an NFS-backed
+  # StorageClass, so a lost node or PVC doesn't lose the data.
+  backup:
+    enabled: false
+    schedule: "15 3 * * *"
+    # -- Number of dumps to keep.
+    keep: 14
+    persistence:
+      # -- Use an existing PVC for the dumps instead of creating one.
+      existingClaim: ""
+      storageClass: ""
+      accessModes: [ReadWriteOnce]
+      size: 5Gi
+    resources:
+      requests:
+        cpu: 10m
+        memory: 32Mi
+      limits:
+        memory: 256Mi
+
+# Used when postgresql.enabled is false. The password is still read from the
+# Secret (POSTGRES_PASSWORD).
+externalDatabase:
+  host: ""
+  port: 5432
+  user: coterie
+  database: coterie
+
