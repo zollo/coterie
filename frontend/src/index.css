@@ -576,6 +576,23 @@ details summary { cursor: pointer; }
 }
 .party-tabs a:hover { color: var(--text); text-decoration: none; }
 .party-tabs a.active { color: var(--text); border-bottom-color: var(--primary); }
+/* On phones every party tab must stay visible: a hidden Sync tab means nobody finds the sync. */
+@media (max-width: 759px) {
+  .party-tabs { gap: 0; padding: 0 8px; }
+  .party-tabs a {
+    flex: 1 1 0;
+    min-width: 0;
+    min-height: 56px;
+    flex-direction: column;
+    justify-content: center;
+    gap: 3px;
+    padding: 8px 2px;
+    font-size: 12px;
+  }
+  .party-tabs a svg { font-size: 19px; flex: none; }
+  .party-tabs a span:not(.live-dot) { max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+  .party-tabs a .live-dot { position: absolute; top: 8px; left: calc(50% + 10px); }
+}
 .live-dot {
   width: 8px;
   height: 8px;
