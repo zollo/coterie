@@ -132,6 +132,17 @@ def test_admin_user_management(client, alice, admin, party):
     client.patch(f"/api/admin/users/{dan['id']}", json={"is_active": False}, headers=admin)
     assert client.get("/api/auth/me", headers=daniel).status_code == 401
 
+    # Admins by env stay admins.
+    env_id = client.post("/api/admin/users", json={"email": "other-admin@example.com",
+                                                   "password": "password-123"},
+                         headers=admin).json()["id"]
+    resp = client.patch(f"/api/admin/users/{env_id}", json={"is_admin": False}, headers=admin)
+    assert resp.status_code == 422 and "environment" in resp.json()["detail"]
+    # A blank name falls back to the email's first part.
+    resp = client.patch(f"/api/admin/users/{dan['id']}", json={"display_name": "  "},
+                        headers=admin)
+    assert resp.json()["display_name"] == "daniel"
+
     # Admins can't lock themselves out.
     for body in ({"is_admin": False}, {"is_active": False}):
         assert client.patch(f"/api/admin/users/{me['id']}", json=body,
@@ -146,6 +157,13 @@ def test_deleting_a_user_keeps_their_scores(client, alice, bob, admin, party):
     client.put(f"/api/parties/{party}/entries/{eid}/ratings/me", json={"score": 9},
                headers=alice)
     alice_id = client.get("/api/auth/me", headers=alice).json()["id"]
+
+    # Leading a party nobody else with an account is in: refused.
+    solo = client.post("/api/parties", json={"name": "Solo"}, headers=alice).json()["id"]
+    resp = client.delete(f"/api/admin/users/{alice_id}", headers=admin)
+    assert resp.status_code == 409 and "Solo" in resp.json()["detail"]
+    resp = client.delete(f"/api/parties/{solo}", headers=admin)
+    assert resp.status_code == 204, resp.text
 
     assert client.delete(f"/api/admin/users/{alice_id}", headers=admin).status_code == 204
     assert client.delete(f"/api/admin/users/{alice_id}", headers=admin).status_code == 404
@@ -241,9 +259,15 @@ def test_server_wide_plex(client, alice, admin, party, monkeypatch):
     assert got["plex_configured"] is True and got["plex_shared"] is True
     found = client.get(f"/api/parties/{party}/search?q=sev", headers=alice).json()
     assert found["results"][0]["title"] == "Severance"
-    # ... and its own wins once it connects one.
-    client.patch(f"/api/parties/{party}", json={"plex_url": "http://own.lan:32400",
-                                                "plex_token": "tok"}, headers=alice)
+    # ... and its own wins as soon as it has a URL (a missing token is an error, not a
+    # silent fallback).
+    client.patch(f"/api/parties/{party}", json={"plex_url": "http://own.lan:32400"},
+                 headers=alice)
+    got = client.get(f"/api/parties/{party}", headers=alice).json()
+    assert got["plex_shared"] is False and got["plex_configured"] is False
+    found = client.get(f"/api/parties/{party}/search?q=sev", headers=alice)
+    assert "plex" not in found.json().get("sources", [])
+    client.patch(f"/api/parties/{party}", json={"plex_token": "tok"}, headers=alice)
     got = client.get(f"/api/parties/{party}", headers=alice).json()
     assert got["plex_shared"] is False
     client.post(f"/api/parties/{party}/plex/test", headers=alice)

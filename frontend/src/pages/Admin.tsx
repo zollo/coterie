@@ -138,9 +138,12 @@ function Overview() {
 
 // ── People ────────────────────────────────────────────────────────────
 
+const PAGE = 50;
+
 function People() {
   const { user: me } = useAuth();
   const [q, setQ] = useState("");
+  const [limit, setLimit] = useState(PAGE);
   const [page, setPage] = useState<AdminUserPage | null>(null);
   const [editing, setEditing] = useState<string | null>(null);
   const [adding, setAdding] = useState(false);
@@ -149,10 +152,10 @@ function People() {
   const load = useCallback(
     (query: string) =>
       api
-        .get<AdminUserPage>(`/api/admin/users?limit=200&q=${encodeURIComponent(query)}`)
+        .get<AdminUserPage>(`/api/admin/users?limit=${limit}&q=${encodeURIComponent(query)}`)
         .then(setPage)
         .catch((err) => setMsg({ kind: "error", text: errText(err, "Couldn't load people") })),
-    [],
+    [limit],
   );
   useEffect(() => {
     const t = window.setTimeout(() => void load(q), 200);
@@ -258,6 +261,14 @@ function People() {
           </li>
         ))}
       </ul>
+      {page && page.items.length < page.total && limit < 200 && (
+        <button type="button" className="btn ghost" onClick={() => setLimit((l) => l + PAGE)}>
+          Show more
+        </button>
+      )}
+      {page && page.items.length < page.total && limit >= 200 && (
+        <p className="muted small">Showing the newest 200; search to find others.</p>
+      )}
     </div>
   );
 }
@@ -352,7 +363,7 @@ function UserForm({
             <input
               type="checkbox"
               checked={isAdmin}
-              disabled={self}
+              disabled={self || (user?.admin_from_env && user.is_admin)}
               onChange={(e) => setIsAdmin(e.target.checked)}
             />
             Admin
@@ -369,10 +380,10 @@ function UserForm({
             </label>
           )}
           {self && <div className="help">You can't demote or turn off yourself.</div>}
-          {user?.admin_from_env && !isAdmin && (
+          {user?.admin_from_env && (
             <div className="help">
-              Their email is an admin in the server's environment, so the role comes back when
-              they next sign in.
+              An admin by the server's environment (ADMIN_EMAILS or COTERIE_ADMIN_EMAIL); change
+              it there.
             </div>
           )}
         </div>
@@ -583,7 +594,7 @@ function SettingsPanel() {
       if (key === "max_guest_link_hours") {
         const days = Number(raw);
         if (!raw || !Number.isFinite(days) || days <= 0) continue;
-        body[key] = Math.round(days * 24);
+        body[key] = Math.max(1, Math.round(days * 24));
       } else if (raw.trim() || !settings[key].secret) {
         body[key] = raw.trim() || null;
       }

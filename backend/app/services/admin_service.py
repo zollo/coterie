@@ -15,7 +15,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.config import settings
-from app.core.errors import Conflict, Forbidden, NotFound
+from app.core.errors import Conflict, Forbidden, Invalid, NotFound
 from app.core.security import hash_password
 from app.models.api_key import ApiKey
 from app.models.party import (
@@ -118,12 +118,17 @@ async def update_user(
     data = payload.model_dump(exclude_unset=True)
     if user.id == me.id and (data.get("is_admin") is False or data.get("is_active") is False):
         raise Forbidden("You can't remove your own admin role or turn off your own account")
+    if data.get("is_admin") is False and user.email in settings.admin_email_set:
+        raise Invalid(
+            "They're an admin by the server's environment (ADMIN_EMAILS or "
+            "COTERIE_ADMIN_EMAIL), so it would come straight back; remove them there"
+        )
     if data.get("email") and data["email"].lower() != user.email:
         if await user_service.get_by_email(db, data["email"]):
             raise Conflict("Another account already uses that email")
         user.email = data["email"].lower()
     if data.get("display_name") is not None:
-        user.display_name = data["display_name"].strip()
+        user.display_name = data["display_name"].strip() or user.email.split("@")[0]
     if data.get("password"):
         user.hashed_password = await asyncio.to_thread(hash_password, data["password"])
     if data.get("is_active") is not None:
@@ -142,18 +147,38 @@ async def update_user(
 async def delete_user(db: AsyncSession, me: User, user: User) -> None:
     """Delete an account. Their party memberships stay as placeholders (keeping their
     scores, under the same name); where they were the only leader, the party's longest-
-    standing member with an account takes over."""
+    standing member with an account takes over. Refused while they lead a party nobody
+    else with an account is in: delete that party, or add someone to lead it, first."""
     if user.id == me.id:
         raise Forbidden("You can't delete your own account here")
     led = list(
         (
             await db.execute(
-                select(PartyMember.party_id).where(
-                    PartyMember.user_id == user.id, PartyMember.role == MemberRole.leader
-                )
+                select(PartyMember.party_id)
+                .join(Party, Party.id == PartyMember.party_id)
+                .where(PartyMember.user_id == user.id, PartyMember.role == MemberRole.leader)
             )
         ).scalars()
     )
+    if led:
+        others = (
+            select(PartyMember.party_id)
+            .where(
+                PartyMember.party_id.in_(led),
+                PartyMember.user_id.is_not(None),
+                PartyMember.user_id != user.id,
+                PartyMember.role != MemberRole.guest,
+            )
+            .distinct()
+        )
+        orphaned = set(led) - set((await db.execute(others)).scalars())
+        if orphaned:
+            stmt = select(Party.name).where(Party.id.in_(orphaned)).order_by(Party.name)
+            names = (await db.execute(stmt)).scalars()
+            raise Conflict(
+                f"{user.email} is the only person with an account in "
+                f"{', '.join(names)}. Delete that party or add someone to lead it first"
+            )
     # Explicit rather than relying on ON DELETE, so SQLite (tests) behaves like Postgres.
     await db.execute(
         update(PartyMember)
@@ -167,35 +192,21 @@ async def delete_user(db: AsyncSession, me: User, user: User) -> None:
     await db.execute(delete(ApiKey).where(ApiKey.user_id == user.id))
     await db.execute(delete(User).where(User.id == user.id))
     for party_id in led:
-        has_leader = await _count(
-            db,
-            select(func.count())
-            .select_from(PartyMember)
-            .where(
-                PartyMember.party_id == party_id,
-                PartyMember.role == MemberRole.leader,
-                PartyMember.user_id.is_not(None),
-            ),
-        )
-        if has_leader:
-            continue
+        # Another leader with an account takes over; else the oldest member with one.
         heir = (
             await db.execute(
                 select(PartyMember)
                 .where(
                     PartyMember.party_id == party_id,
                     PartyMember.user_id.is_not(None),
-                    PartyMember.role == MemberRole.member,
+                    PartyMember.role != MemberRole.guest,
                 )
-                .order_by(PartyMember.created_at)
+                .order_by((PartyMember.role == MemberRole.leader).desc(), PartyMember.created_at)
                 .limit(1)
             )
-        ).scalar_one_or_none()
-        if heir is not None:
-            heir.role = MemberRole.leader
-            await db.execute(
-                update(Party).where(Party.id == party_id).values(leader_id=heir.user_id)
-            )
+        ).scalar_one()  # exists: checked above
+        heir.role = MemberRole.leader
+        await db.execute(update(Party).where(Party.id == party_id).values(leader_id=heir.user_id))
     await db.commit()
 
 

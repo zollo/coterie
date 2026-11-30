@@ -30,23 +30,20 @@ transport: httpx2.AsyncBaseTransport | None = None
 _cache: dict[uuid.UUID, tuple[float, str, list[Candidate]]] = {}
 
 
-def _own(party: Party) -> bool:
-    return bool(party.plex_url and party.plex_token_enc)
-
-
 def uses_server_default(party: Party) -> bool:
     """No Plex of its own, but the server has one for everyone."""
     shared = server_settings.current()
-    return not _own(party) and bool(shared.plex_url and shared.plex_token)
+    return not party.plex_url and bool(shared.plex_url and shared.plex_token)
 
 
 def configured(party: Party) -> bool:
-    return _own(party) or uses_server_default(party)
+    return bool(party.plex_url and party.plex_token_enc) or uses_server_default(party)
 
 
 def _connection(party: Party) -> tuple[str | None, str | None]:
-    """(base URL, token) for the party: its own Plex, else the server-wide one."""
-    if _own(party):
+    """(base URL, token) for the party: its own Plex (once it has a URL), else the
+    server-wide one."""
+    if party.plex_url:
         return party.plex_url, decrypt_secret(party.plex_token_enc)
     shared = server_settings.current()
     return shared.plex_url or None, shared.plex_token or None

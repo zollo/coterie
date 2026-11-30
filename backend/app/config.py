@@ -46,7 +46,7 @@ class Settings(BaseSettings):
     jwt_algorithm: str = Field(default="HS256", alias="JWT_ALGORITHM")
     # Let anyone create an account from the sign-up page.
     allow_registration: bool = Field(default=True, alias="ALLOW_REGISTRATION")
-    # Comma-separated emails that become admins when they sign in.
+    # Comma-separated emails that are always admins (granted on sign-in and API use).
     admin_emails: str = Field(default="", alias="ADMIN_EMAILS")
     # Bootstrap admin: created (or made an admin) when the backend starts. The password
     # is only used to create the account; change it in the app afterwards.
@@ -108,7 +108,8 @@ class Settings(BaseSettings):
 
     @property
     def admin_email_set(self) -> frozenset[str]:
-        """ADMIN_EMAILS plus the bootstrap admin: re-granted the admin role on sign-in."""
+        """ADMIN_EMAILS plus the bootstrap admin: they always have the admin role (it's
+        granted again whenever they sign in or use the API), so it's taken away there."""
         emails = {e.strip().lower() for e in self.admin_emails.split(",") if e.strip()}
         if self.bootstrap_admin_email.strip():
             emails.add(self.bootstrap_admin_email.strip().lower())

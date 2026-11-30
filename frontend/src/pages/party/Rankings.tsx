@@ -141,6 +141,7 @@ export default function Rankings() {
               onDelete={remove}
               partyId={party.id}
               canEdit={!isGuest}
+              canRate={!isGuest && !party.admin_view}
               isLeader={isLeader}
             />
           ))}
@@ -172,6 +173,7 @@ function RankRow({
   onDelete,
   partyId,
   canEdit,
+  canRate,
   isLeader,
 }: {
   entry: Entry;
@@ -185,6 +187,7 @@ function RankRow({
   onDelete: (id: string) => void;
   partyId: string;
   canEdit: boolean;
+  canRate: boolean;
   isLeader: boolean;
 }) {
   const [error, setError] = useState<string | null>(null);
@@ -243,7 +246,7 @@ function RankRow({
         <div className="rank-detail">
           {error && <div className="alert error">{error}</div>}
           {e.notes && <p className="notes">{e.notes}</p>}
-          {canEdit && (
+          {canRate && (
             <>
               <h4>Your score</h4>
               <ScoreInput

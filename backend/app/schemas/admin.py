@@ -15,8 +15,8 @@ from app.schemas.user import UserRead
 
 class AdminUserRead(UserRead):
     party_count: int = 0
-    # The email is in ADMIN_EMAILS or is COTERIE_ADMIN_EMAIL: the admin role comes back
-    # on their next sign-in even if it's taken away here.
+    # The email is in ADMIN_EMAILS or is COTERIE_ADMIN_EMAIL: always an admin, so the
+    # role can't be taken away here.
     admin_from_env: bool = False
 
 
