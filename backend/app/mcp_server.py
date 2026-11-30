@@ -55,6 +55,8 @@ owns the API key.
 * rate_entry sets the caller's score (0 = didn't watch / fell asleep, 10 = all-time great).
 * random_pick suggests what's next: mode "deck", or "discover" for something unseen.
 * Only party leaders can change settings, members, magic links and imports.
+* Admins also get the admin_* tools (accounts, server settings, statistics) and can
+  manage any party with the regular tools, as if they led it.
 """
 
 # Operations that are not exposed as tools, and why. Everything else is.

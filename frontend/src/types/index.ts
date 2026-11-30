@@ -39,6 +39,8 @@ export interface ApiKey {
 export interface PublicConfig {
   tmdb_enabled: boolean;
   notion_api_enabled: boolean;
+  plex_shared: boolean;
+  registration_enabled: boolean;
   max_import_kb: number;
   max_guest_link_hours: number;
 }
@@ -80,6 +82,9 @@ export interface Party {
   countdown_seconds: number;
   plex_url: string | null;
   plex_configured: boolean;
+  plex_shared: boolean;
+  can_manage: boolean;
+  admin_view: boolean;
   me: Member;
   members: Member[];
   created_at: string;
@@ -225,4 +230,82 @@ export interface PlexStatus {
 export interface VoteResult {
   votes: number;
   voted: boolean;
+}
+
+// ── Admin dashboard ─────────────────────────────────────────────────
+
+export interface AdminUser extends User {
+  party_count: number;
+  admin_from_env: boolean;
+}
+
+export interface AdminUserPage {
+  items: AdminUser[];
+  total: number;
+}
+
+export interface AdminParty {
+  id: string;
+  name: string;
+  leader_name: string | null;
+  leader_email: string | null;
+  member_count: number;
+  deck_count: number;
+  watched_count: number;
+  plex_configured: boolean;
+  created_at: string;
+}
+
+export type SettingSource = "dashboard" | "environment" | "unset";
+
+export interface SettingValue {
+  value: boolean | number | string | null;
+  is_set: boolean;
+  source: SettingSource;
+  secret: boolean;
+  env_value: boolean | number | string | null;
+  env_is_set: boolean;
+}
+
+export interface ServerSettings {
+  allow_registration: SettingValue;
+  max_guest_link_hours: SettingValue;
+  tmdb_api_key: SettingValue;
+  tmdb_region: SettingValue;
+  notion_token: SettingValue;
+  plex_url: SettingValue;
+  plex_token: SettingValue;
+  updated_at: string | null;
+  updated_by: string | null;
+}
+
+export type ServerSettingKey = Exclude<keyof ServerSettings, "updated_at" | "updated_by">;
+
+export interface IntegrationCheck {
+  ok: boolean;
+  detail: string;
+}
+
+export interface AdminStats {
+  users: number;
+  active_users: number;
+  admins: number;
+  new_users_30d: number;
+  parties: number;
+  members: number;
+  placeholders: number;
+  active_guests: number;
+  entries: number;
+  deck: number;
+  watched: number;
+  abandoned: number;
+  ratings: number;
+  votes: number;
+  syncs: number;
+  syncs_30d: number;
+  active_invites: number;
+  api_keys: number;
+  roles: Partial<Record<Role, number>>;
+  signups_by_day: { day: string; count: number }[];
+  top_parties: { id: string; name: string; watched_count: number; member_count: number }[];
 }

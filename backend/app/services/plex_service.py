@@ -1,6 +1,8 @@
 """Custom Plex integration: a party leader connects their own Plex Media Server
-(base URL + X-Plex-Token). Coterie then reads its movie and TV libraries to search
-titles for the deck and to roll "something new" from what's actually on the server.
+(base URL + X-Plex-Token), or the party uses the server-wide one an admin set up
+(PLEX_URL/PLEX_TOKEN or the dashboard); the party's own wins. Coterie then reads its
+movie and TV libraries to search titles for the deck and to roll "something new" from
+what's actually on the server.
 
 The token is stored encrypted (core/security.encrypt_secret) and never returned.
 Library listings are cached in-process for a few minutes per party.
@@ -16,6 +18,7 @@ from app.core.errors import Upstream
 from app.core.security import decrypt_secret
 from app.models.party import EntryKind, Party
 from app.schemas.party import Candidate, PlexStatus
+from app.services import server_settings
 
 TIMEOUT = httpx2.Timeout(10.0)
 CACHE_SECONDS = 300
@@ -27,23 +30,44 @@ transport: httpx2.AsyncBaseTransport | None = None
 _cache: dict[uuid.UUID, tuple[float, str, list[Candidate]]] = {}
 
 
-def configured(party: Party) -> bool:
+def _own(party: Party) -> bool:
     return bool(party.plex_url and party.plex_token_enc)
 
 
-def _client(party: Party) -> httpx2.AsyncClient:
-    token = decrypt_secret(party.plex_token_enc)
-    if not party.plex_url or not token:
+def uses_server_default(party: Party) -> bool:
+    """No Plex of its own, but the server has one for everyone."""
+    shared = server_settings.current()
+    return not _own(party) and bool(shared.plex_url and shared.plex_token)
+
+
+def configured(party: Party) -> bool:
+    return _own(party) or uses_server_default(party)
+
+
+def _connection(party: Party) -> tuple[str | None, str | None]:
+    """(base URL, token) for the party: its own Plex, else the server-wide one."""
+    if _own(party):
+        return party.plex_url, decrypt_secret(party.plex_token_enc)
+    shared = server_settings.current()
+    return shared.plex_url or None, shared.plex_token or None
+
+
+def _client(
+    party: Party | None, url: str | None = None, token: str | None = None
+) -> httpx2.AsyncClient:
+    if party is not None:
+        url, token = _connection(party)
+    if not url or not token:
         raise Upstream("Plex isn't connected (or its token needs to be entered again)")
     return httpx2.AsyncClient(
-        base_url=party.plex_url,
+        base_url=url,
         timeout=TIMEOUT,
         transport=transport,
         headers={
             "Accept": "application/json",
             "X-Plex-Token": token,
             "X-Plex-Product": "Coterie",
-            "X-Plex-Client-Identifier": f"coterie-{party.id}",
+            "X-Plex-Client-Identifier": f"coterie-{party.id}" if party else "coterie-server",
         },
     )
 
@@ -81,9 +105,12 @@ def _candidate(item: dict) -> Candidate | None:
     )
 
 
-async def status(party: Party) -> PlexStatus:
+async def status(
+    party: Party | None, *, url: str | None = None, token: str | None = None
+) -> PlexStatus:
+    """Check a connection: a party's, or (party None) the given URL and token."""
     try:
-        async with _client(party) as client:
+        async with _client(party, url, token) as client:
             root = await _get(client, "/")
             sections = await _get(client, "/library/sections")
     except Upstream as exc:
@@ -98,7 +125,8 @@ async def status(party: Party) -> PlexStatus:
 
 async def library(party: Party) -> list[Candidate]:
     """Every movie and show on the server (cached)."""
-    stamp = f"{party.plex_url}|{party.plex_token_enc}"
+    url, token = _connection(party)
+    stamp = f"{url}|{hash(token)}"
     hit = _cache.get(party.id)
     if hit and hit[1] == stamp and time.monotonic() - hit[0] < CACHE_SECONDS:
         return hit[2]

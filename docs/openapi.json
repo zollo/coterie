@@ -2623,10 +2623,824 @@
           }
         }
       }
+    },
+    "/api/admin/stats": {
+      "get": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "Admin Stats",
+        "description": "Server-wide numbers: accounts, parties, titles, scores, syncs, links and keys.",
+        "operationId": "admin_stats",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminStats"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/admin/users": {
+      "get": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "Admin List Users",
+        "description": "Every account, newest first, with how many parties each is in.",
+        "operationId": "admin_list_users",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 200,
+              "description": "Filter by email or name",
+              "default": "",
+              "title": "Q"
+            },
+            "description": "Filter by email or name"
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0,
+              "title": "Offset"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 200,
+              "minimum": 1,
+              "default": 50,
+              "title": "Limit"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminUserPage"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "Admin Create User",
+        "description": "Create an account (works with registration turned off), optionally as an admin.",
+        "operationId": "admin_create_user",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AdminUserCreate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminUserRead"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/users/{user_id}": {
+      "patch": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "Admin Update User",
+        "description": "Change someone's email, name or password, turn their account off or on, or grant or\nremove the admin role. Only the fields you send change. You can't demote or turn off\nyourself.",
+        "operationId": "admin_update_user",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "user_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "User Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AdminUserUpdate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminUserRead"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "Admin Delete User",
+        "description": "Delete an account and its API keys. Their spots in parties become placeholders that\nkeep their scores; a party they led alone passes to its oldest member with an account.",
+        "operationId": "admin_delete_user",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "user_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "User Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/parties": {
+      "get": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "Admin List Parties",
+        "description": "Every party, newest first. Admins open and change any of them with the regular party\ntools (get_party, update_party, delete_party, add_member, ...).",
+        "operationId": "admin_list_parties",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 200,
+              "description": "Filter by party name",
+              "default": "",
+              "title": "Q"
+            },
+            "description": "Filter by party name"
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0,
+              "title": "Offset"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 500,
+              "minimum": 1,
+              "default": 100,
+              "title": "Limit"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/AdminPartyRead"
+                  },
+                  "title": "Response Admin List Parties"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/settings": {
+      "get": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "Admin Get Settings",
+        "description": "Registration, guest link limit, TMDB, Notion and the server-wide Plex: the value in\neffect and whether it comes from the dashboard or the environment. Secrets are never\nshown, only whether one is set.",
+        "operationId": "admin_get_settings",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ServerSettingsRead"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      },
+      "patch": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "Admin Update Settings",
+        "description": "Override environment settings. Only the fields you send change; null (or \"\") clears\nthe dashboard value so the environment's applies again.",
+        "operationId": "admin_update_settings",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ServerSettingsUpdate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ServerSettingsRead"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/admin/settings/plex/test": {
+      "post": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "Admin Test Plex",
+        "description": "Check the server-wide Plex connection and list its movie and TV libraries.",
+        "operationId": "admin_test_plex",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlexStatus"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/admin/settings/tmdb/test": {
+      "post": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "Admin Test Tmdb",
+        "description": "Check that TMDB accepts the API key in effect.",
+        "operationId": "admin_test_tmdb",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IntegrationCheck"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
     }
   },
   "components": {
     "schemas": {
+      "AdminPartyRead": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "leader_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Leader Name"
+          },
+          "leader_email": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Leader Email"
+          },
+          "member_count": {
+            "type": "integer",
+            "title": "Member Count"
+          },
+          "deck_count": {
+            "type": "integer",
+            "title": "Deck Count"
+          },
+          "watched_count": {
+            "type": "integer",
+            "title": "Watched Count"
+          },
+          "plex_configured": {
+            "type": "boolean",
+            "title": "Plex Configured"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "leader_name",
+          "leader_email",
+          "member_count",
+          "deck_count",
+          "watched_count",
+          "plex_configured",
+          "created_at"
+        ],
+        "title": "AdminPartyRead"
+      },
+      "AdminStats": {
+        "properties": {
+          "users": {
+            "type": "integer",
+            "title": "Users"
+          },
+          "active_users": {
+            "type": "integer",
+            "title": "Active Users"
+          },
+          "admins": {
+            "type": "integer",
+            "title": "Admins"
+          },
+          "new_users_30d": {
+            "type": "integer",
+            "title": "New Users 30D"
+          },
+          "parties": {
+            "type": "integer",
+            "title": "Parties"
+          },
+          "members": {
+            "type": "integer",
+            "title": "Members"
+          },
+          "placeholders": {
+            "type": "integer",
+            "title": "Placeholders"
+          },
+          "active_guests": {
+            "type": "integer",
+            "title": "Active Guests"
+          },
+          "entries": {
+            "type": "integer",
+            "title": "Entries"
+          },
+          "deck": {
+            "type": "integer",
+            "title": "Deck"
+          },
+          "watched": {
+            "type": "integer",
+            "title": "Watched"
+          },
+          "abandoned": {
+            "type": "integer",
+            "title": "Abandoned"
+          },
+          "ratings": {
+            "type": "integer",
+            "title": "Ratings"
+          },
+          "votes": {
+            "type": "integer",
+            "title": "Votes"
+          },
+          "syncs": {
+            "type": "integer",
+            "title": "Syncs"
+          },
+          "syncs_30d": {
+            "type": "integer",
+            "title": "Syncs 30D"
+          },
+          "active_invites": {
+            "type": "integer",
+            "title": "Active Invites"
+          },
+          "api_keys": {
+            "type": "integer",
+            "title": "Api Keys"
+          },
+          "roles": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "propertyNames": {
+              "$ref": "#/components/schemas/MemberRole"
+            },
+            "type": "object",
+            "title": "Roles"
+          },
+          "signups_by_day": {
+            "items": {
+              "$ref": "#/components/schemas/CountByDay"
+            },
+            "type": "array",
+            "title": "Signups By Day"
+          },
+          "top_parties": {
+            "items": {
+              "$ref": "#/components/schemas/TopParty"
+            },
+            "type": "array",
+            "title": "Top Parties"
+          }
+        },
+        "type": "object",
+        "required": [
+          "users",
+          "active_users",
+          "admins",
+          "new_users_30d",
+          "parties",
+          "members",
+          "placeholders",
+          "active_guests",
+          "entries",
+          "deck",
+          "watched",
+          "abandoned",
+          "ratings",
+          "votes",
+          "syncs",
+          "syncs_30d",
+          "active_invites",
+          "api_keys",
+          "roles",
+          "signups_by_day",
+          "top_parties"
+        ],
+        "title": "AdminStats"
+      },
+      "AdminUserCreate": {
+        "properties": {
+          "email": {
+            "type": "string",
+            "format": "email",
+            "title": "Email"
+          },
+          "password": {
+            "type": "string",
+            "maxLength": 128,
+            "minLength": 8,
+            "title": "Password"
+          },
+          "display_name": {
+            "type": "string",
+            "maxLength": 255,
+            "title": "Display Name",
+            "default": ""
+          },
+          "is_admin": {
+            "type": "boolean",
+            "title": "Is Admin",
+            "default": false
+          }
+        },
+        "type": "object",
+        "required": [
+          "email",
+          "password"
+        ],
+        "title": "AdminUserCreate"
+      },
+      "AdminUserPage": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/AdminUserRead"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "total": {
+            "type": "integer",
+            "title": "Total"
+          }
+        },
+        "type": "object",
+        "required": [
+          "items",
+          "total"
+        ],
+        "title": "AdminUserPage"
+      },
+      "AdminUserRead": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "email": {
+            "type": "string",
+            "format": "email",
+            "title": "Email"
+          },
+          "display_name": {
+            "type": "string",
+            "title": "Display Name"
+          },
+          "is_active": {
+            "type": "boolean",
+            "title": "Is Active"
+          },
+          "is_admin": {
+            "type": "boolean",
+            "title": "Is Admin"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "party_count": {
+            "type": "integer",
+            "title": "Party Count",
+            "default": 0
+          },
+          "admin_from_env": {
+            "type": "boolean",
+            "title": "Admin From Env",
+            "default": false
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "email",
+          "display_name",
+          "is_active",
+          "is_admin",
+          "created_at"
+        ],
+        "title": "AdminUserRead"
+      },
+      "AdminUserUpdate": {
+        "properties": {
+          "email": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "email"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Email"
+          },
+          "display_name": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 255
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Display Name"
+          },
+          "password": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 128,
+                "minLength": 8
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Password"
+          },
+          "is_active": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Is Active"
+          },
+          "is_admin": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Is Admin"
+          }
+        },
+        "type": "object",
+        "title": "AdminUserUpdate"
+      },
       "ApiKeyCreate": {
         "properties": {
           "name": {
@@ -2916,6 +3730,24 @@
         ],
         "title": "Candidate",
         "description": "A title from outside the party (Plex or TMDB)."
+      },
+      "CountByDay": {
+        "properties": {
+          "day": {
+            "type": "string",
+            "title": "Day"
+          },
+          "count": {
+            "type": "integer",
+            "title": "Count"
+          }
+        },
+        "type": "object",
+        "required": [
+          "day",
+          "count"
+        ],
+        "title": "CountByDay"
       },
       "EntryCreate": {
         "properties": {
@@ -3578,6 +4410,24 @@
         ],
         "title": "ImportSummary"
       },
+      "IntegrationCheck": {
+        "properties": {
+          "ok": {
+            "type": "boolean",
+            "title": "Ok"
+          },
+          "detail": {
+            "type": "string",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "required": [
+          "ok",
+          "detail"
+        ],
+        "title": "IntegrationCheck"
+      },
       "InviteAccept": {
         "properties": {
           "display_name": {
@@ -4153,6 +5003,21 @@
             "type": "boolean",
             "title": "Plex Configured"
           },
+          "plex_shared": {
+            "type": "boolean",
+            "title": "Plex Shared",
+            "default": false
+          },
+          "can_manage": {
+            "type": "boolean",
+            "title": "Can Manage",
+            "default": false
+          },
+          "admin_view": {
+            "type": "boolean",
+            "title": "Admin View",
+            "default": false
+          },
           "me": {
             "$ref": "#/components/schemas/MemberRead"
           },
@@ -4378,6 +5243,16 @@
             "type": "boolean",
             "title": "Notion Api Enabled"
           },
+          "plex_shared": {
+            "type": "boolean",
+            "title": "Plex Shared",
+            "default": false
+          },
+          "registration_enabled": {
+            "type": "boolean",
+            "title": "Registration Enabled",
+            "default": true
+          },
           "max_import_kb": {
             "type": "integer",
             "title": "Max Import Kb"
@@ -4561,6 +5436,158 @@
         ],
         "title": "SearchResults"
       },
+      "ServerSettingsRead": {
+        "properties": {
+          "allow_registration": {
+            "$ref": "#/components/schemas/SettingRead"
+          },
+          "max_guest_link_hours": {
+            "$ref": "#/components/schemas/SettingRead"
+          },
+          "tmdb_api_key": {
+            "$ref": "#/components/schemas/SettingRead"
+          },
+          "tmdb_region": {
+            "$ref": "#/components/schemas/SettingRead"
+          },
+          "notion_token": {
+            "$ref": "#/components/schemas/SettingRead"
+          },
+          "plex_url": {
+            "$ref": "#/components/schemas/SettingRead"
+          },
+          "plex_token": {
+            "$ref": "#/components/schemas/SettingRead"
+          },
+          "updated_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Updated At"
+          },
+          "updated_by": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Updated By"
+          }
+        },
+        "type": "object",
+        "required": [
+          "allow_registration",
+          "max_guest_link_hours",
+          "tmdb_api_key",
+          "tmdb_region",
+          "notion_token",
+          "plex_url",
+          "plex_token",
+          "updated_at",
+          "updated_by"
+        ],
+        "title": "ServerSettingsRead"
+      },
+      "ServerSettingsUpdate": {
+        "properties": {
+          "allow_registration": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Allow Registration"
+          },
+          "max_guest_link_hours": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 8760.0,
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Max Guest Link Hours"
+          },
+          "tmdb_api_key": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 500
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tmdb Api Key"
+          },
+          "tmdb_region": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 2
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tmdb Region"
+          },
+          "notion_token": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 500
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Notion Token"
+          },
+          "plex_url": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 500
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Plex Url"
+          },
+          "plex_token": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 500
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Plex Token"
+          }
+        },
+        "type": "object",
+        "title": "ServerSettingsUpdate",
+        "description": "Only the fields you send change. Send null (or \"\" for text) to drop the dashboard\nvalue and go back to the environment's."
+      },
       "ServiceRead": {
         "properties": {
           "key": {
@@ -4696,6 +5723,76 @@
         ],
         "title": "SessionState"
       },
+      "SettingRead": {
+        "properties": {
+          "value": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "integer"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Value"
+          },
+          "is_set": {
+            "type": "boolean",
+            "title": "Is Set"
+          },
+          "source": {
+            "type": "string",
+            "enum": [
+              "dashboard",
+              "environment",
+              "unset"
+            ],
+            "title": "Source"
+          },
+          "secret": {
+            "type": "boolean",
+            "title": "Secret",
+            "default": false
+          },
+          "env_value": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "integer"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Env Value"
+          },
+          "env_is_set": {
+            "type": "boolean",
+            "title": "Env Is Set"
+          }
+        },
+        "type": "object",
+        "required": [
+          "value",
+          "is_set",
+          "source",
+          "env_value",
+          "env_is_set"
+        ],
+        "title": "SettingRead",
+        "description": "One server setting: what's in effect and where it comes from. Secrets never\nleave the server; `value` is null for them and `is_set` says whether one exists."
+      },
       "Token": {
         "properties": {
           "access_token": {
@@ -4717,6 +5814,35 @@
           "user"
         ],
         "title": "Token"
+      },
+      "TopParty": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "watched_count": {
+            "type": "integer",
+            "title": "Watched Count"
+          },
+          "member_count": {
+            "type": "integer",
+            "title": "Member Count"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "watched_count",
+          "member_count"
+        ],
+        "title": "TopParty"
       },
       "UserRead": {
         "properties": {

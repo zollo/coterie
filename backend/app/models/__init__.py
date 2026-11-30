@@ -14,6 +14,7 @@ from app.models.party import (
     SessionState,
     WatchSession,
 )
+from app.models.server_settings import ServerSettings
 from app.models.user import User
 
 __all__ = [
@@ -27,6 +28,7 @@ __all__ = [
     "Party",
     "PartyMember",
     "Rating",
+    "ServerSettings",
     "SessionParticipant",
     "SessionState",
     "User",

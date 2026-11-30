@@ -8,6 +8,8 @@ import { base, type PartyCtx } from "./context";
 const DEFAULT_CONFIG: PublicConfig = {
   tmdb_enabled: false,
   notion_api_enabled: false,
+  plex_shared: false,
+  registration_enabled: true,
   max_import_kb: 2048,
   max_guest_link_hours: 336,
 };
@@ -54,7 +56,8 @@ export default function PartyLayout() {
   if (!party) return <div className="center-screen muted">Loading…</div>;
 
   const isGuest = party.me.role === "guest";
-  const isLeader = party.me.role === "leader";
+  // Admins can manage any party, as if they led it.
+  const isLeader = party.me.role === "leader" || party.can_manage;
   const tabs = [
     { to: "rankings", label: "Rankings", icon: <LuListOrdered aria-hidden /> },
     ...(isGuest
@@ -74,6 +77,12 @@ export default function PartyLayout() {
         <div className="eyebrow">Now showing</div>
         <h1 className="display marquee-title">{party.name}</h1>
       </header>
+      {party.admin_view && (
+        <div className="alert info">
+          You're managing this party as an admin. You can change anything here, but you aren't
+          a member, so you can't score, vote or join a sync.
+        </div>
+      )}
       <nav className="party-tabs" aria-label="Party">
         {tabs.map((t) => (
           <NavLink key={t.to} to={t.to}>

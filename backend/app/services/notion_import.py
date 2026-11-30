@@ -46,7 +46,7 @@ from app.models.party import (
     Rating,
 )
 from app.schemas.party import ImportRater, ImportSummary
-from app.services import entry_service
+from app.services import entry_service, party_service, server_settings
 from app.services.catalog import normalize_service
 
 NOTION_API = "https://api.notion.com/v1"
@@ -225,9 +225,9 @@ def parse_file(data: bytes, filename: str = "") -> list[Row]:
 
 
 async def fetch_notion(database_id: str) -> list[Row]:
-    token = settings.notion_token.strip()
+    token = server_settings.current().notion_token
     if not token:
-        raise Invalid("The server has no NOTION_TOKEN: export the database as CSV and upload it")
+        raise Invalid("The server has no Notion token: export the database as CSV and upload it")
     m = _ID_RE.search(database_id.replace("-", ""))
     if not m:
         raise Invalid("That doesn't look like a Notion database id or link")
@@ -417,7 +417,12 @@ async def run_import(
             continue
 
         if entry is None:
-            entry = Entry(party_id=party.id, added_by_id=me.id, external_id=external_id, **fields)
+            entry = Entry(
+                party_id=party.id,
+                added_by_id=party_service.author_id(me),
+                external_id=external_id,
+                **fields,
+            )
             entry.ratings = []
             entry.votes = []
             db.add(entry)

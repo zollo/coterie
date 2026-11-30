@@ -19,5 +19,8 @@ class PublicConfig(BaseModel):
 
     tmdb_enabled: bool
     notion_api_enabled: bool
+    # A server-wide Plex is set up for parties that don't connect their own.
+    plex_shared: bool = False
+    registration_enabled: bool = True
     max_import_kb: int
     max_guest_link_hours: int

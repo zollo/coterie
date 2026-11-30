@@ -139,7 +139,7 @@ async def update_member(
     if member.id != me.id or payload.role is not None or payload.claim_email is not None:
         party_service.require_leader(me)
     member = await party_service.update_member(db, party, member, payload)
-    return party_service.member_read(member, show_email=me.role.value == "leader")
+    return party_service.member_read(member, show_email=party_service.is_leader(me))
 
 
 @router.delete(

@@ -26,6 +26,8 @@ config:
   COTERIE_PUBLIC_URL: ""
   ACCESS_TOKEN_EXPIRE_MINUTES: "1440"
   JWT_ALGORITHM: HS256
+  # Registration, the guest link limit, TMDB, Notion and the shared Plex can also be
+  # changed by an admin in the app (Admin -> Settings); values saved there win over these.
   ALLOW_REGISTRATION: "true"
   # Comma-separated emails that become admins on sign-in.
   # Or: kubectl exec ... -- python -m app.manage admin <email>
@@ -33,12 +35,18 @@ config:
   # Longest a guest magic link may last, in hours.
   MAX_GUEST_LINK_HOURS: "336"
   TMDB_REGION: US
+  # A shared Plex server for parties that don't connect their own (token: PLEX_TOKEN
+  # in the Secret).
+  PLEX_URL: ""
   MAX_IMPORT_KB: "2048"
 
 # -- Name of an existing Secret with the sensitive settings. Keys: SECRET_KEY,
 # POSTGRES_PASSWORD, and optionally TMDB_API_KEY (posters, search, "something
-# new") and NOTION_TOKEN (import straight from a Notion database). When empty the
-# chart creates a Secret from `secrets` below.
+# new"), NOTION_TOKEN (import straight from a Notion database), PLEX_TOKEN (the
+# shared Plex), and COTERIE_ADMIN_EMAIL + COTERIE_ADMIN_PASSWORD (+ optional
+# COTERIE_ADMIN_NAME): the bootstrap admin, created when the backend starts if that
+# account doesn't exist (an existing one is made an admin; its password is left as is).
+# When empty the chart creates a Secret from `secrets` below.
 existingSecret: ""
 
 # -- Sensitive settings, used only when existingSecret is empty. Prefer an
@@ -48,6 +56,9 @@ secrets: {}
 #  POSTGRES_PASSWORD: "<openssl rand -hex 16>"
 #  TMDB_API_KEY: ""
 #  NOTION_TOKEN: ""
+#  PLEX_TOKEN: ""
+#  COTERIE_ADMIN_EMAIL: "you@example.com"
+#  COTERIE_ADMIN_PASSWORD: "<openssl rand -base64 24>"
 
 backend:
   replicaCount: 2

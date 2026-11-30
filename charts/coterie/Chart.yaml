@@ -1,6 +1,6 @@
 apiVersion: v2
 name: coterie
-description: Coterie, one simple page for everyone's important links — API, SPA, Postgres.
+description: Coterie, rank, queue and sync movie night with your party — API, SPA, Postgres.
 type: application
 # Placeholders: the release workflow (.github/workflows/ci.yml) packages the
 # chart with version and appVersion both set to the release (X.Y.Z) and publishes

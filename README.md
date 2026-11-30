@@ -106,11 +106,14 @@ Settings to review in `.env`:
 | `SECRET_KEY` | Signs sign-in sessions. Use a long random string (`openssl rand -hex 32`). |
 | `POSTGRES_PASSWORD` | Database password. Set it before the first start; changing it later doesn't change the existing database's password. |
 | `COTERIE_PUBLIC_URL` | The address people use, e.g. `https://coterie.example.com`. |
+| `COTERIE_ADMIN_EMAIL` / `COTERIE_ADMIN_PASSWORD` | The first admin, created when the backend starts. Admins get the Admin dashboard. |
 | `ALLOW_REGISTRATION` | `false` stops new sign-ups once your own accounts exist. |
 | `TMDB_API_KEY` | Optional. Posters, title search and “something new” picks by streaming service. |
 | `NOTION_TOKEN` | Optional. Import straight from a Notion database (CSV upload works without it). |
 | `MAX_GUEST_LINK_HOURS` | The longest a guest magic link may last (default 14 days). |
 
+Registration, the guest link limit, TMDB, Notion and a shared Plex can also be
+changed by an admin in the app (**Admin → Settings**); values saved there win.
 Every option is documented in [`.env.example`](.env.example). The frontend
 proxies `/api` to the backend, so only one port needs to be published; put
 your own HTTPS reverse proxy in front of it.
@@ -138,19 +141,25 @@ helm install coterie oci://ghcr.io/zollo/charts/coterie --version <release> \
 The chart runs database migrations on start and scales the backend
 horizontally (sync state lives in Postgres, so any replica can serve it). Its
 Ingress sends `/api`, `/mcp`, `/docs`, `/redoc` and `/openapi.json` to the
-backend. Add `TMDB_API_KEY` and `NOTION_TOKEN` to the Secret to turn those on.
+backend. Add `TMDB_API_KEY` and `NOTION_TOKEN` to the Secret to turn those on,
+and `COTERIE_ADMIN_EMAIL` + `COTERIE_ADMIN_PASSWORD` for the first admin.
 See [`charts/coterie/values.yaml`](charts/coterie/values.yaml) for every option.
 
 ### Plex
 
 Each party can connect a Plex server (Settings → Plex: the server URL and an
-`X-Plex-Token`). The token is stored encrypted. The backend calls Plex directly,
+`X-Plex-Token`), and an admin can set a shared one for parties that don't
+(`PLEX_URL`/`PLEX_TOKEN`, or Admin → Settings). Tokens are stored encrypted. The backend calls Plex directly,
 so it must be able to reach that URL; on Kubernetes that may mean allowing
 egress to your LAN.
 
 ### Admins
 
-Grant the admin role with `ADMIN_EMAILS`, or from the backend container:
+Admins are regular users who can also manage every party and use the **Admin**
+dashboard: people (add, edit, turn off, delete), sign-up on/off, integrations and
+server statistics. The first one comes from `COTERIE_ADMIN_EMAIL` and
+`COTERIE_ADMIN_PASSWORD`; grant more in the dashboard, with `ADMIN_EMAILS`, or
+from the backend container:
 
 ```bash
 python -m app.manage admin you@example.com

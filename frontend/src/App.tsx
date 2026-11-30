@@ -2,6 +2,7 @@ import { Navigate, Route, Routes } from "react-router-dom";
 import Layout from "./components/Layout";
 import ProtectedRoute from "./components/ProtectedRoute";
 import Account from "./pages/Account";
+import Admin from "./pages/Admin";
 import Integrations from "./pages/Integrations";
 import Join from "./pages/Join";
 import Landing from "./pages/Landing";
@@ -50,6 +51,7 @@ export default function App() {
         <Route path="/parties" element={<Parties />} />
         <Route path="/account" element={<Account />} />
         <Route path="/integrations" element={<Integrations />} />
+        <Route path="/admin" element={<Admin />} />
       </Route>
 
       <Route path="*" element={<Navigate to="/" replace />} />
