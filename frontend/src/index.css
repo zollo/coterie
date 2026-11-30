@@ -576,9 +576,7 @@ details summary { cursor: pointer; }
 }
 .party-tabs a:hover { color: var(--text); text-decoration: none; }
 .party-tabs a.active { color: var(--text); border-bottom-color: var(--primary); }
-/* On phones every party tab must stay visible (a hidden Sync tab means nobody
-   finds the sync), so the row splits the width evenly with the icon above a
-   smaller label, like the bottom tab bar. Five tabs fit from 320px up. */
+/* On phones every party tab must stay visible: a hidden Sync tab means nobody finds the sync. */
 @media (max-width: 759px) {
   .party-tabs { gap: 0; padding: 0 8px; }
   .party-tabs a {
