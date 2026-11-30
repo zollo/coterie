@@ -10,7 +10,7 @@ import asyncio
 import uuid
 from datetime import UTC, datetime, timedelta
 
-from sqlalchemy import delete, func, or_, select, update
+from sqlalchemy import Select, delete, func, or_, select, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -42,6 +42,10 @@ from app.schemas.admin import (
 )
 from app.schemas.user import UserRead
 from app.services import plex_service, user_service
+
+
+def _count_of(model: type) -> Select:
+    return select(func.count()).select_from(model)
 
 
 def _now() -> datetime:
@@ -275,7 +279,6 @@ async def list_parties(
 async def stats(db: AsyncSession) -> AdminStats:
     now = _now()
     month_ago = now - timedelta(days=30)
-    c = lambda model: select(func.count()).select_from(model)  # noqa: E731
 
     entry_counts = dict(
         (await db.execute(select(Entry.status, func.count()).group_by(Entry.status))).all()
@@ -323,20 +326,20 @@ async def stats(db: AsyncSession) -> AdminStats:
         )
     ).all()
     return AdminStats(
-        users=await _count(db, c(User)),
-        active_users=await _count(db, c(User).where(User.is_active.is_(True))),
-        admins=await _count(db, c(User).where(User.is_admin.is_(True))),
-        new_users_30d=await _count(db, c(User).where(User.created_at >= month_ago)),
-        parties=await _count(db, c(Party)),
+        users=await _count(db, _count_of(User)),
+        active_users=await _count(db, _count_of(User).where(User.is_active.is_(True))),
+        admins=await _count(db, _count_of(User).where(User.is_admin.is_(True))),
+        new_users_30d=await _count(db, _count_of(User).where(User.created_at >= month_ago)),
+        parties=await _count(db, _count_of(Party)),
         members=await _count(
             db,
-            c(PartyMember).where(
+            _count_of(PartyMember).where(
                 PartyMember.user_id.is_not(None), PartyMember.role != MemberRole.guest
             ),
         ),
         placeholders=await _count(
             db,
-            c(PartyMember).where(
+            _count_of(PartyMember).where(
                 PartyMember.user_id.is_(None), PartyMember.role != MemberRole.guest
             ),
         ),
@@ -345,19 +348,21 @@ async def stats(db: AsyncSession) -> AdminStats:
         deck=entry_counts.get(EntryStatus.deck, 0),
         watched=entry_counts.get(EntryStatus.watched, 0),
         abandoned=entry_counts.get(EntryStatus.abandoned, 0),
-        ratings=await _count(db, c(Rating)),
-        votes=await _count(db, c(DeckVote)),
-        syncs=await _count(db, c(WatchSession)),
-        syncs_30d=await _count(db, c(WatchSession).where(WatchSession.created_at >= month_ago)),
+        ratings=await _count(db, _count_of(Rating)),
+        votes=await _count(db, _count_of(DeckVote)),
+        syncs=await _count(db, _count_of(WatchSession)),
+        syncs_30d=await _count(
+            db, _count_of(WatchSession).where(WatchSession.created_at >= month_ago)
+        ),
         active_invites=await _count(
             db,
-            c(InviteLink).where(
+            _count_of(InviteLink).where(
                 InviteLink.revoked.is_(False),
                 InviteLink.expires_at > now,
                 or_(InviteLink.max_uses.is_(None), InviteLink.uses < InviteLink.max_uses),
             ),
         ),
-        api_keys=await _count(db, c(ApiKey)),
+        api_keys=await _count(db, _count_of(ApiKey)),
         roles={MemberRole(k): v for k, v in roles.items()},
         signups_by_day=[CountByDay(day=d, count=n) for d, n in sorted(per_day.items())],
         top_parties=[
