@@ -25,6 +25,10 @@ const SECTIONS: { id: Section; label: string }[] = [
   { id: "settings", label: "Settings" },
 ];
 
+function MsgAlert({ msg }: { msg: Msg }) {
+  return msg ? <div className={`alert ${msg.kind}`}>{msg.text}</div> : null;
+}
+
 function errText(err: unknown, fallback: string) {
   return err instanceof ApiError ? err.message : fallback;
 }
@@ -192,7 +196,7 @@ function People() {
           {adding ? "Cancel" : "Add person"}
         </button>
       </div>
-      {msg && <div className={`alert ${msg.kind}`}>{msg.text}</div>}
+      <MsgAlert msg={msg} />
       {adding && (
         <UserForm
           onDone={(text) => {
@@ -440,7 +444,7 @@ function Parties() {
       <p className="muted small">
         Open any party to change its settings, people and links, even ones you aren't in.
       </p>
-      {msg && <div className={`alert ${msg.kind}`}>{msg.text}</div>}
+      <MsgAlert msg={msg} />
       {parties?.length === 0 && <p className="muted">No parties yet.</p>}
       <ul className="admin-list">
         {parties?.map((p) => (
@@ -579,7 +583,7 @@ function SettingsPanel() {
     }
   };
 
-  if (!settings) return msg ? <div className={`alert ${msg.kind}`}>{msg.text}</div> : null;
+  if (!settings) return <MsgAlert msg={msg} />;
 
   const field = (key: ServerSettingKey) =>
     draft[key] ?? (settings[key].secret ? "" : String(settings[key].value ?? ""));
@@ -645,7 +649,7 @@ function SettingsPanel() {
           settings.updated_at &&
           ` Last changed by ${settings.updated_by} on ${formatDate(settings.updated_at)}.`}
       </p>
-      {msg && <div className={`alert ${msg.kind}`}>{msg.text}</div>}
+      <MsgAlert msg={msg} />
 
       <h2>Sign-up</h2>
       <SettingRow
@@ -764,7 +768,7 @@ function SettingsPanel() {
         />
       </SettingRow>
 
-      {check && <div className={`alert ${check.kind}`}>{check.text}</div>}
+      <MsgAlert msg={check} />
       <div className="row">
         <button className="btn" disabled={busy || Object.keys(draft).length === 0}>
           Save

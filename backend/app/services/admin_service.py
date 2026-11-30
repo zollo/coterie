@@ -59,7 +59,7 @@ async def _count(db: AsyncSession, stmt) -> int:
 # ------------------------------------------------------------------------- users
 
 
-async def _party_counts(db: AsyncSession, user_ids: list[uuid.UUID]) -> dict[uuid.UUID, int]:
+async def _user_party_counts(db: AsyncSession, user_ids: list[uuid.UUID]) -> dict[uuid.UUID, int]:
     if not user_ids:
         return {}
     rows = await db.execute(
@@ -90,7 +90,7 @@ async def list_users(
     total = await _count(db, select(func.count()).select_from(stmt.subquery()))
     page = stmt.order_by(User.created_at.desc()).offset(offset).limit(limit)
     users = list((await db.execute(page)).scalars())
-    counts = await _party_counts(db, [u.id for u in users])
+    counts = await _user_party_counts(db, [u.id for u in users])
     return AdminUserPage(items=[_user_read(u, counts.get(u.id, 0)) for u in users], total=total)
 
 
@@ -102,7 +102,7 @@ async def get_user(db: AsyncSession, user_id: uuid.UUID) -> User:
 
 
 async def user_read(db: AsyncSession, user: User) -> AdminUserRead:
-    return _user_read(user, (await _party_counts(db, [user.id])).get(user.id, 0))
+    return _user_read(user, (await _user_party_counts(db, [user.id])).get(user.id, 0))
 
 
 async def create_user(db: AsyncSession, payload: AdminUserCreate) -> AdminUserRead:
