@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { LuBot, LuClapperboard, LuUser } from "react-icons/lu";
+import { LuBot, LuClapperboard, LuShield, LuUser } from "react-icons/lu";
 import { NavLink, Outlet, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import Logo from "./Logo";
@@ -13,7 +13,11 @@ const TABS: { to: string; label: string; icon: ReactNode }[] = [
 export default function Layout() {
   const { user, guest, logout } = useAuth();
   const navigate = useNavigate();
-  const tabs = guest ? [] : TABS;
+  const tabs = guest
+    ? []
+    : user?.is_admin
+      ? [...TABS, { to: "/admin", label: "Admin", icon: <LuShield aria-hidden /> }]
+      : TABS;
 
   return (
     <>

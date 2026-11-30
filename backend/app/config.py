@@ -46,8 +46,13 @@ class Settings(BaseSettings):
     jwt_algorithm: str = Field(default="HS256", alias="JWT_ALGORITHM")
     # Let anyone create an account from the sign-up page.
     allow_registration: bool = Field(default=True, alias="ALLOW_REGISTRATION")
-    # Comma-separated emails that become admins when they sign in.
+    # Comma-separated emails that are always admins (granted on sign-in and API use).
     admin_emails: str = Field(default="", alias="ADMIN_EMAILS")
+    # Bootstrap admin: created (or made an admin) when the backend starts. The password
+    # is only used to create the account; change it in the app afterwards.
+    bootstrap_admin_email: str = Field(default="", alias="COTERIE_ADMIN_EMAIL")
+    bootstrap_admin_password: str = Field(default="", alias="COTERIE_ADMIN_PASSWORD")
+    bootstrap_admin_name: str = Field(default="", alias="COTERIE_ADMIN_NAME")
 
     # Notion import straight from the Notion API (optional): an internal integration
     # token with access to the database. File imports (CSV/JSON) work without it.
@@ -56,9 +61,13 @@ class Settings(BaseSettings):
     # the party's streaming services. A v3 API key or a v4 read access token.
     tmdb_api_key: str = Field(default="", alias="TMDB_API_KEY")
     tmdb_region: str = Field(default="US", alias="TMDB_REGION")
+    # A server-wide Plex Media Server for parties that don't connect their own.
+    plex_url: str = Field(default="", alias="PLEX_URL")
+    plex_token: str = Field(default="", alias="PLEX_TOKEN")
     # Largest Notion export (CSV/JSON) the import accepts.
     max_import_kb: int = Field(default=2048, alias="MAX_IMPORT_KB")
-    # Longest a guest magic link may stay valid.
+    # Longest a guest magic link may stay valid. Admins can change this, registration,
+    # TMDB, Notion and the server-wide Plex in the dashboard; those values win.
     max_guest_link_hours: int = Field(default=24 * 14, alias="MAX_GUEST_LINK_HOURS")
 
     @model_validator(mode="after")
@@ -99,7 +108,12 @@ class Settings(BaseSettings):
 
     @property
     def admin_email_set(self) -> frozenset[str]:
-        return frozenset(e.strip().lower() for e in self.admin_emails.split(",") if e.strip())
+        """ADMIN_EMAILS plus the bootstrap admin: they always have the admin role (it's
+        granted again whenever they sign in or use the API), so it's taken away there."""
+        emails = {e.strip().lower() for e in self.admin_emails.split(",") if e.strip()}
+        if self.bootstrap_admin_email.strip():
+            emails.add(self.bootstrap_admin_email.strip().lower())
+        return frozenset(emails)
 
 
 @lru_cache

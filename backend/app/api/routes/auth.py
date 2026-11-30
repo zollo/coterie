@@ -5,7 +5,6 @@ from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.deps import get_current_user, get_session_user
-from app.config import settings
 from app.core.security import create_access_token
 from app.db import get_db
 from app.models.user import User
@@ -17,7 +16,7 @@ from app.schemas.user import (
     UserRead,
     UserUpdate,
 )
-from app.services import user_service
+from app.services import server_settings, user_service
 
 router = APIRouter(prefix="/auth", tags=["auth"])
 
@@ -42,7 +41,7 @@ async def login(payload: LoginRequest, db: AsyncSession = Depends(get_db)) -> To
 )
 async def register(payload: RegisterRequest, db: AsyncSession = Depends(get_db)) -> Token:
     """Self-service sign-up (if enabled)."""
-    if not settings.allow_registration:
+    if not server_settings.current().allow_registration:
         raise HTTPException(status_code=403, detail="Registration is disabled")
     user = await user_service.create_user(
         db, email=payload.email, password=payload.password, display_name=payload.display_name
@@ -71,4 +70,4 @@ async def update_me(
 @router.get("/config", response_model=AuthConfig, operation_id="auth_config")
 async def auth_config() -> AuthConfig:
     """Tells the sign-in page which options to render."""
-    return AuthConfig(registration_enabled=settings.allow_registration)
+    return AuthConfig(registration_enabled=server_settings.current().allow_registration)

@@ -7,6 +7,10 @@ the `require_*` checks:
 * leaders manage the party: settings, members, invite links, imports;
 * members rank, add to and vote on the deck, roll the dice, and start a sync;
 * guests (magic link, no account) can only see the rankings and take part in a sync.
+
+Admins can manage any party as if they led it. An admin who isn't in the party gets a
+stand-in leader row that is never saved (`is_admin_proxy`): it can change settings,
+members, links and titles, but has no seat to rate, vote or sync from.
 """
 from __future__ import annotations
 
@@ -48,7 +52,7 @@ from app.schemas.party import (
     PartySummary,
     PartyUpdate,
 )
-from app.services import user_service
+from app.services import plex_service, server_settings, user_service
 
 MAX_PARTIES_PER_USER = 50
 MAX_MEMBERS = 200
@@ -120,8 +124,44 @@ async def membership(
     )
     member = result.scalar_one_or_none()
     if member is None:
-        raise NotFound("Party not found")
+        if not actor.user.is_admin:
+            raise NotFound("Party not found")
+        member = _admin_proxy(party, actor.user)
+    if actor.user.is_admin:
+        member._admin_access = True  # plain attribute, not a column: never saved
     return party, member
+
+
+def _admin_proxy(party: Party, user: User) -> PartyMember:
+    """A leader row for an admin who isn't in the party. Never added to the session."""
+    member = PartyMember(
+        id=uuid.uuid4(),
+        party_id=party.id,
+        user_id=user.id,
+        display_name=(user.display_name or user.email.split("@")[0])[:80],
+        role=MemberRole.leader,
+    )
+    member._admin_proxy = True
+    return member
+
+
+def is_admin_proxy(member: PartyMember) -> bool:
+    """True for the stand-in row of an admin who isn't actually in the party."""
+    return getattr(member, "_admin_proxy", False)
+
+
+def has_admin_access(member: PartyMember) -> bool:
+    return getattr(member, "_admin_access", False)
+
+
+def is_leader(member: PartyMember) -> bool:
+    """Leaders, and admins (who can manage every party)."""
+    return member.role == MemberRole.leader or has_admin_access(member)
+
+
+def author_id(member: PartyMember) -> uuid.UUID | None:
+    """The member id to record as the author of something, None for an admin stand-in."""
+    return None if is_admin_proxy(member) else member.id
 
 
 def require_member(member: PartyMember) -> None:
@@ -130,8 +170,14 @@ def require_member(member: PartyMember) -> None:
 
 
 def require_leader(member: PartyMember) -> None:
-    if member.role != MemberRole.leader:
+    if not is_leader(member):
         raise Forbidden("Only a party leader can do this")
+
+
+def require_seat(member: PartyMember) -> None:
+    """Things done as yourself in the party (scores, votes, syncs) need a real member row."""
+    if is_admin_proxy(member):
+        raise Forbidden("You're managing this party as an admin; join it to rate, vote or sync")
 
 
 def require_user(actor: Actor) -> User:
@@ -173,10 +219,10 @@ async def _members(db: AsyncSession, party_id: uuid.UUID) -> list[PartyMember]:
 
 
 async def party_read(db: AsyncSession, party: Party, me: PartyMember) -> PartyRead:
-    leader = me.role == MemberRole.leader
+    leader = is_leader(me)
     members = await _members(db, party.id)
     me_row = next((m for m in members if m.id == me.id), me)
-    if me_row is me and me.user_id:
+    if me_row is me and me.user_id and not is_admin_proxy(me):
         await db.refresh(me, ["user"])
     return PartyRead(
         id=party.id,
@@ -185,7 +231,10 @@ async def party_read(db: AsyncSession, party: Party, me: PartyMember) -> PartyRe
         allow_series_ratings=party.allow_series_ratings,
         countdown_seconds=party.countdown_seconds,
         plex_url=party.plex_url if leader else None,
-        plex_configured=bool(party.plex_url and party.plex_token_enc),
+        plex_configured=plex_service.configured(party),
+        plex_shared=plex_service.uses_server_default(party),
+        can_manage=leader,
+        admin_view=is_admin_proxy(me),
         me=member_read(me_row, show_email=True),
         members=[member_read(m, show_email=leader) for m in members],
         created_at=party.created_at,
@@ -441,7 +490,7 @@ async def create_invite(
         raise Invalid(f"At most {MAX_ACTIVE_INVITES} active links; revoke one first")
     hours = payload.expires_in_hours
     if payload.role == "guest":
-        hours = min(hours, settings.max_guest_link_hours)
+        hours = min(hours, server_settings.current().max_guest_link_hours)
     token = generate_invite_token()
     invite = InviteLink(
         party_id=party.id,

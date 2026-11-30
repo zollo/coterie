@@ -22,7 +22,7 @@ export default function Settings() {
       {isLeader && <InvitesCard />}
       {isLeader && <ImportCard />}
       {isLeader && <DangerCard party={party} />}
-      {!isLeader && <LeaveCard />}
+      {party.me.role !== "leader" && !party.admin_view && <LeaveCard />}
     </section>
   );
 }
@@ -119,6 +119,11 @@ function PartyCard() {
       </div>
 
       <h3>Plex</h3>
+      {party.plex_shared && (
+        <p className="muted small">
+          Using this server's shared Plex. Connect your own below to use it instead.
+        </p>
+      )}
       <div className="grid-2">
         <div className="field">
           <label htmlFor="s-plexurl">Server URL</label>
@@ -156,9 +161,11 @@ function PartyCard() {
             <button type="button" className="btn secondary" onClick={testPlex}>
               Test Plex
             </button>
-            <button type="button" className="btn ghost" onClick={forgetPlex}>
-              Forget Plex
-            </button>
+            {!party.plex_shared && (
+              <button type="button" className="btn ghost" onClick={forgetPlex}>
+                Forget Plex
+              </button>
+            )}
           </>
         )}
         {config.tmdb_enabled && (

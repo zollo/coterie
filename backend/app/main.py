@@ -14,7 +14,9 @@ from starlette.routing import Route
 from app.api.routes import api_router
 from app.config import settings
 from app.core.errors import CoterieError
+from app.db import AsyncSessionLocal
 from app.mcp_server import MCP_PATH, CoterieMCP
+from app.services import user_service
 
 logging.basicConfig(level=logging.INFO)
 
@@ -53,8 +55,19 @@ HTTP at `/mcp`, generated from this schema and named after each `operationId`.
 """
 
 
+async def _bootstrap_admin() -> None:
+    if not settings.bootstrap_admin_email.strip():
+        return
+    try:
+        async with AsyncSessionLocal() as db:
+            await user_service.ensure_bootstrap_admin(db)
+    except Exception:  # don't keep the API down over it; it's retried on the next start
+        logging.getLogger(__name__).exception("Couldn't set up the bootstrap admin")
+
+
 @asynccontextmanager
 async def lifespan(_: FastAPI) -> AsyncIterator[None]:
+    await _bootstrap_admin()
     async with mcp.lifespan():
         yield
 

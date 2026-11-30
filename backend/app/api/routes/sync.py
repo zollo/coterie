@@ -42,6 +42,7 @@ async def start_sync(
     first). Members then mark themselves ready; when everyone is, the countdown starts."""
     party, me = await party_service.membership(db, party_id, actor)
     party_service.require_member(me)
+    party_service.require_seat(me)
     if payload.entry_id is not None:
         entry = await entry_service.get_entry(db, party, payload.entry_id)
     elif payload.candidate is not None:
@@ -76,6 +77,7 @@ async def sync_presence(
     """Join a sync and say whether you're ready. Clients repeat this every few seconds as
     a heartbeat; people who stop are left out of the ready check."""
     party, me = await party_service.membership(db, party_id, actor)
+    party_service.require_seat(me)
     session = await sync_service.presence(db, party, session_id, me, payload.ready)
     return await sync_service.session_read(db, session, me)
 
@@ -89,6 +91,7 @@ async def leave_sync(
 ) -> SessionRead:
     """Step out of a sync's ready check."""
     party, me = await party_service.membership(db, party_id, actor)
+    party_service.require_seat(me)
     session = await sync_service.leave(db, party, session_id, me)
     return await sync_service.session_read(db, session, me)
 

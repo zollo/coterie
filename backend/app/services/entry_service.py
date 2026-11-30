@@ -29,6 +29,7 @@ from app.schemas.party import (
     RandomResult,
     RatingRead,
 )
+from app.services import party_service
 
 MAX_ENTRIES_PER_PARTY = 5000
 
@@ -131,7 +132,7 @@ async def create_entry(
         raise Conflict(f"{dup.title} is already {where[dup.status.value]}")
     data = payload.model_dump()
     data["season"] = season
-    entry = Entry(party_id=party.id, added_by_id=member.id, **data)
+    entry = Entry(party_id=party.id, added_by_id=party_service.author_id(member), **data)
     if entry.status == EntryStatus.watched and entry.watched_on is None:
         entry.watched_on = datetime.now(UTC).date()
     db.add(entry)

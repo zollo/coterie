@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import asyncio
+import logging
 import uuid
 
 import jwt
@@ -20,6 +21,8 @@ from app.core.security import (
 )
 from app.models.user import User
 from app.services import api_key_service
+
+log = logging.getLogger(__name__)
 
 
 async def get_by_email(db: AsyncSession, email: str) -> User | None:
@@ -104,3 +107,34 @@ async def resolve_token(db: AsyncSession, token: str) -> User | None:
     if user is None or not user.is_active:
         return None
     return await _grant_configured_admin(db, user)
+
+
+async def ensure_bootstrap_admin(db: AsyncSession) -> str | None:
+    """Create the COTERIE_ADMIN_EMAIL account, or make it an admin if it exists. The
+    password is only used to create it, so changing it in the app sticks. Returns what
+    happened ("created", "promoted", "present") or None when no bootstrap admin is set."""
+    email = settings.bootstrap_admin_email.strip().lower()
+    if not email:
+        return None
+    user = await get_by_email(db, email)
+    if user is None:
+        password = settings.bootstrap_admin_password
+        if not password:
+            log.warning("COTERIE_ADMIN_EMAIL is set but COTERIE_ADMIN_PASSWORD isn't; skipping")
+            return None
+        if len(password) < 12:
+            log.warning("COTERIE_ADMIN_PASSWORD is short; use a long random password")
+        try:
+            user = await create_user(
+                db, email=email, password=password, display_name=settings.bootstrap_admin_name
+            )
+        except Conflict:  # another replica created it first
+            return "present"
+        log.info("Created the bootstrap admin %s", email)
+        return "created"
+    if not user.is_admin:
+        user.is_admin = True
+        await db.commit()
+        log.info("Made %s an admin (COTERIE_ADMIN_EMAIL)", email)
+        return "promoted"
+    return "present"

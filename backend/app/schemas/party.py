@@ -136,6 +136,12 @@ class PartyRead(BaseModel):
     countdown_seconds: int
     plex_url: str | None
     plex_configured: bool
+    # Plex comes from the server-wide default (set by an admin), not the party's own.
+    plex_shared: bool = False
+    # The caller can change settings, people and links: a leader, or an admin.
+    can_manage: bool = False
+    # The caller is an admin managing a party they aren't in (no seat to rate or sync).
+    admin_view: bool = False
     me: MemberRead
     members: list[MemberRead]
     created_at: datetime

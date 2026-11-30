@@ -28,7 +28,20 @@ function beep(freq: number, ms = 120) {
   }
 }
 
+// An admin managing a party they aren't in has no seat to sync from.
 export default function Sync() {
+  const { party } = useParty();
+  if (party.admin_view) {
+    return (
+      <section className="sync">
+        <p className="muted">Join this party to take part in a sync.</p>
+      </section>
+    );
+  }
+  return <SyncRoom />;
+}
+
+function SyncRoom() {
   const { party, isGuest } = useParty();
   const [session, setSession] = useState<SyncSession | null>(null);
   const [loaded, setLoaded] = useState(false);

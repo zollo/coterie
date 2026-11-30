@@ -117,13 +117,18 @@ export default function Deck() {
                 <div className="deck-actions">
                   <button
                     className={`vote${e.voted ? " on" : ""}`}
+                    disabled={party.admin_view}
                     onClick={() => vote(e)}
                     aria-pressed={e.voted}
                     aria-label={e.voted ? "Remove your upvote" : "Upvote"}
                   >
                     <LuArrowBigUp aria-hidden /> {e.votes}
                   </button>
-                  <button className="btn small" onClick={() => sync(e)}>
+                  <button
+                    className="btn small"
+                    disabled={party.admin_view}
+                    onClick={() => sync(e)}
+                  >
                     <LuPlay aria-hidden /> Watch now
                   </button>
                   <details className="more">

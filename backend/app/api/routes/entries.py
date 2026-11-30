@@ -129,6 +129,7 @@ async def rate_entry(
     all time), one decimal place."""
     party, me = await party_service.membership(db, party_id, actor)
     party_service.require_member(me)
+    party_service.require_seat(me)
     entry = await entry_service.get_entry(db, party, entry_id)
     entry = await entry_service.set_rating(db, entry, me, payload.score)
     return entry_service.entry_read(entry, me)
@@ -146,6 +147,7 @@ async def unrate_entry(
     """Take your score off a title."""
     party, me = await party_service.membership(db, party_id, actor)
     party_service.require_member(me)
+    party_service.require_seat(me)
     entry = await entry_service.get_entry(db, party, entry_id)
     entry = await entry_service.clear_rating(db, entry, me)
     return entry_service.entry_read(entry, me)
@@ -186,6 +188,7 @@ async def upvote_entry(
     """Upvote a title on the deck (once per member)."""
     party, me = await party_service.membership(db, party_id, actor)
     party_service.require_member(me)
+    party_service.require_seat(me)
     entry = await entry_service.get_entry(db, party, entry_id)
     entry = await entry_service.set_vote(db, entry, me, True)
     return VoteResult(votes=len(entry.votes), voted=True)
@@ -203,6 +206,7 @@ async def remove_upvote(
     """Take back your upvote."""
     party, me = await party_service.membership(db, party_id, actor)
     party_service.require_member(me)
+    party_service.require_seat(me)
     entry = await entry_service.get_entry(db, party, entry_id)
     entry = await entry_service.set_vote(db, entry, me, False)
     return VoteResult(votes=len(entry.votes), voted=False)

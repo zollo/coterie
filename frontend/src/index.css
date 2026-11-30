@@ -972,3 +972,47 @@ details summary { cursor: pointer; }
 .code-head { display: flex; align-items: center; justify-content: space-between; padding: 0 4px 0 12px; background: var(--hover); }
 .code-block pre { margin: 0; padding: 12px; overflow-x: auto; font-size: 13px; line-height: 1.5; background: var(--input-bg); }
 .code-block code { white-space: pre-wrap; overflow-wrap: anywhere; }
+
+/* ── Admin dashboard ───────────────────────────────────────────────── */
+.admin .page-head .segmented { max-width: 100%; }
+.stat-grid {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin-bottom: 14px;
+}
+@media (min-width: 760px) { .stat-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.stat {
+  background: linear-gradient(180deg, var(--surface-2), var(--surface));
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 14px 16px;
+  min-width: 0;
+}
+.stat-value { font-family: "Bebas Neue", sans-serif; font-size: 40px; line-height: 1; color: var(--gold); }
+.stat-label { font-weight: 700; margin-top: 4px; }
+.stat-note { color: var(--muted); font-size: 13px; margin-top: 2px; overflow-wrap: anywhere; }
+.admin-toolbar { margin-bottom: 12px; }
+.admin-toolbar input[type="search"] { flex: 1 1 220px; width: auto; min-width: 0; }
+.admin-list { list-style: none; margin: 0; padding: 0; }
+.admin-list.ranked { list-style: decimal inside; }
+.admin-list li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--border);
+}
+.admin-list.ranked li { display: list-item; }
+.admin-list.ranked .top-meta { margin-left: 10px; }
+.admin-list li.off .admin-name { opacity: 0.55; }
+.admin-list .grow { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.admin-name { font-weight: 600; }
+.admin-list .badges { margin-top: 6px; gap: 6px; }
+.guest-days { max-width: 220px; }
+.admin-form { flex-basis: 100%; margin: 4px 0; padding: 14px; border: 1px solid var(--border); border-radius: 10px; background: var(--input-bg); }
+.admin-settings h2 { margin-top: 24px; }
+.setting-row { margin-bottom: 16px; min-width: 0; }
+.setting-head { gap: 8px; margin-bottom: 6px; }
+.setting-label { font-weight: 600; font-size: 14px; }

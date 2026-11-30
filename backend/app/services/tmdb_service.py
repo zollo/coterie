@@ -1,13 +1,13 @@
-"""TMDB (optional, TMDB_API_KEY): title search, posters, and "something new" picks
-limited to the streaming services a party has (TMDB watch providers)."""
+"""TMDB (optional: TMDB_API_KEY, or set by an admin): title search, posters, and
+"something new" picks limited to the streaming services a party has (TMDB watch providers)."""
 from __future__ import annotations
 
 import httpx2
 
-from app.config import settings
 from app.core.errors import Upstream
 from app.models.party import Entry, EntryKind, Party
 from app.schemas.party import Candidate
+from app.services import server_settings
 from app.services.catalog import SERVICES
 
 API = "https://api.themoviedb.org/3"
@@ -19,11 +19,11 @@ transport: httpx2.AsyncBaseTransport | None = None
 
 
 def configured() -> bool:
-    return bool(settings.tmdb_api_key.strip())
+    return bool(server_settings.current().tmdb_api_key)
 
 
 def _client() -> httpx2.AsyncClient:
-    key = settings.tmdb_api_key.strip()
+    key = server_settings.current().tmdb_api_key
     headers = {"Accept": "application/json"}
     params = {}
     if key.startswith("eyJ"):  # v4 read access token
@@ -92,7 +92,7 @@ async def discover(party: Party, kind: str) -> list[Candidate]:
                 "sort_by": "popularity.desc",
                 "vote_count.gte": "150",
                 "page": str(rng.randint(1, 5)),
-                "watch_region": settings.tmdb_region,
+                "watch_region": server_settings.current().tmdb_region,
             }
             if providers:
                 params["with_watch_providers"] = "|".join(providers)
@@ -142,3 +142,12 @@ async def enrich(entries: list[Entry], limit: int = 100) -> int:
             entry.tmdb_id = entry.tmdb_id or match.tmdb_id
             filled += 1
     return filled
+
+
+async def check() -> str:
+    """One cheap authenticated call with the key in effect; raises Upstream on failure."""
+    if not configured():
+        raise Upstream("No TMDB API key is set")
+    async with _client() as client:
+        await _get(client, "/configuration")
+    return "TMDB accepted the API key"
