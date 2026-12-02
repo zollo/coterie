@@ -33,3 +33,7 @@ frontend/dist/
 
 # Local SQLite databases (tests / scratch)
 *.db
+
+# Helm dependencies (helm dependency build charts/coterie)
+charts/coterie/charts/
+charts/coterie/Chart.lock
