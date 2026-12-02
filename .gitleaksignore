@@ -1,0 +1,10 @@
+# gitleaks false positives (fingerprint = commit:file:rule:line). Only add a finding after
+# checking it is not a real secret.
+# .env.example files: an empty TMDB_API_KEY= placeholder (the rule reads TMDB_REGION on the next line).
+# Test fixture: a made-up password in test_keys_cannot_manage_keys_or_change_password.
+98c81c2327ba1b7706b34e3ad72a3b07bd2699da:.env.example:generic-api-key:38
+98c81c2327ba1b7706b34e3ad72a3b07bd2699da:backend/tests/test_api_keys.py:generic-api-key:53
+98c81c2327ba1b7706b34e3ad72a3b07bd2699da:deploy/truenas/.env.example:generic-api-key:37
+d181f5810a8edc69e09a85e07e5d6525857a4ef7:.env.example:generic-api-key:38
+d181f5810a8edc69e09a85e07e5d6525857a4ef7:backend/tests/test_api_keys.py:generic-api-key:53
+d181f5810a8edc69e09a85e07e5d6525857a4ef7:deploy/truenas/.env.example:generic-api-key:37
