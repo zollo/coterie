@@ -118,12 +118,6 @@ Every option is documented in [`.env.example`](.env.example). The frontend
 proxies `/api` to the backend, so only one port needs to be published; put
 your own HTTPS reverse proxy in front of it.
 
-### TrueNAS SCALE
-
-[`deploy/truenas/`](deploy/truenas/) has a compose file that uses the prebuilt
-images and keeps Postgres on a dataset you can snapshot. See its
-[README](deploy/truenas/README.md).
-
 ### Kubernetes (Helm)
 
 The chart needs `SECRET_KEY` and `POSTGRES_PASSWORD`, either from a Secret you
