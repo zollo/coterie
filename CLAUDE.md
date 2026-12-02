@@ -89,7 +89,6 @@ The repo is **squash-merge only**, with the squash commit title = PR title, a Co
 ## Deployments
 
 - `docker-compose.yml` (+ dev override) — local/dev; builds images from source.
-- `deploy/truenas/` — TrueNAS SCALE compose using the published GHCR images; only the frontend port (default 30084) is published.
 - `charts/coterie/` — Helm chart, published to `oci://ghcr.io/zollo/charts/coterie`. Names, labels, Services, PodDisruptionBudgets and the optional `metrics.serviceMonitor` come from the `zollo-app` library chart (zollo/platform `charts/zollo-app`); the Postgres pod uses `stablePodLabels`, so a release doesn't restart the database. Run `helm dependency build charts/coterie` before `helm lint` or `helm template`. The backend runs `alembic upgrade head` in an init container and can scale horizontally.
 - Homelab: Argo CD apps in zollo/homelab-k8s `gitops/apps/coterie/{dev,prod}` (dev follows the newest release, prod is pinned).
 - Long-form documentation lives in Notion (linked from the README); keep the README brief and this file current.
