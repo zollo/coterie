@@ -82,7 +82,7 @@ npm test             # vitest
 
 ## CI, releases & conventions
 
-`.github/workflows/ci.yml`: backend (ruff, pytest on SQLite, `docs/` drift check), backend-postgres (migrations + `alembic check` + pytest on Postgres), frontend (build + vitest), smoke (base compose boots the whole stack), chart-lint. **Only on push to `main`:** `version` computes the next semver and creates a GitHub release; `api-spec` attaches the OpenAPI spec and MCP tool list; `images` builds `ghcr.io/zollo/coterie-backend`/`-frontend` tagged `latest`/`X.Y.Z`/`X.Y`/`sha-<short>`, signed with cosign; `chart` publishes the Helm chart.
+`.github/workflows/ci.yml` is assembled from the zollo/platform reusable workflows (`@main`): backend (`python-ci`: ruff, pytest on SQLite, the `docs/` drift check, pip-audit, plus a Postgres job with migrations + `alembic check` + pytest), frontend (`frontend-ci`: build, vitest, npm audit), smoke (`compose-smoke`: the base compose boots the whole stack; coterie's checks cover health, the nginx proxy, SPA fallback for deep and magic links, `/openapi.json`, MCP 401), chart-lint and security (gitleaks, CodeQL; a release needs it green). Audits are advisory for now. **Only on push to `main`:** `version` (`release`) computes the next semver and creates a GitHub release; `api-spec` (coterie's own job) attaches the versioned OpenAPI spec and MCP tool list; `images` builds `ghcr.io/zollo/coterie-backend`/`-frontend`, scans them with Grype, signs them with cosign, attests provenance and attaches SBOMs, then tags `latest`/`X.Y.Z`/`X.Y` (`sha-<short>` first); `chart` (`chart-publish`) publishes the Helm chart. Change shared CI behaviour in zollo/platform, not here.
 
 The repo is **squash-merge only**, with the squash commit title = PR title, a Conventional Commit (`feat:` → minor, `fix:`/other → patch, `!` → major). See `CONTRIBUTING.md`.
 
@@ -90,7 +90,7 @@ The repo is **squash-merge only**, with the squash commit title = PR title, a Co
 
 - `docker-compose.yml` (+ dev override) — local/dev; builds images from source.
 - `deploy/truenas/` — TrueNAS SCALE compose using the published GHCR images; only the frontend port (default 30084) is published.
-- `charts/coterie/` — Helm chart, published to `oci://ghcr.io/zollo/charts/coterie`. The backend runs `alembic upgrade head` in an init container and can scale horizontally.
+- `charts/coterie/` — Helm chart, published to `oci://ghcr.io/zollo/charts/coterie`. Names, labels, Services, PodDisruptionBudgets and the optional `metrics.serviceMonitor` come from the `zollo-app` library chart (zollo/platform `charts/zollo-app`); the Postgres pod uses `stablePodLabels`, so a release doesn't restart the database. Run `helm dependency build charts/coterie` before `helm lint` or `helm template`. The backend runs `alembic upgrade head` in an init container and can scale horizontally.
 - Homelab: Argo CD apps in zollo/homelab-k8s `gitops/apps/coterie/{dev,prod}` (dev follows the newest release, prod is pinned).
 - Long-form documentation lives in Notion (linked from the README); keep the README brief and this file current.
 

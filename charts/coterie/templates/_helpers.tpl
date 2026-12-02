@@ -1,53 +1,13 @@
-{{- define "coterie.name" -}}
-{{- default .Chart.Name .Values.nameOverride | trunc 63 | trimSuffix "-" }}
-{{- end }}
-
-{{- define "coterie.fullname" -}}
-{{- if .Values.fullnameOverride }}
-{{- .Values.fullnameOverride | trunc 63 | trimSuffix "-" }}
-{{- else }}
-{{- $name := default .Chart.Name .Values.nameOverride }}
-{{- if contains $name .Release.Name }}
-{{- .Release.Name | trunc 63 | trimSuffix "-" }}
-{{- else }}
-{{- printf "%s-%s" .Release.Name $name | trunc 63 | trimSuffix "-" }}
-{{- end }}
-{{- end }}
-{{- end }}
-
-{{- define "coterie.chart" -}}
-{{- printf "%s-%s" .Chart.Name .Chart.Version | replace "+" "_" | trunc 63 | trimSuffix "-" }}
-{{- end }}
-
-{{- define "coterie.labels" -}}
-helm.sh/chart: {{ include "coterie.chart" . }}
-app.kubernetes.io/name: {{ include "coterie.name" . }}
-app.kubernetes.io/instance: {{ .Release.Name }}
-{{- if .Chart.AppVersion }}
-app.kubernetes.io/version: {{ .Chart.AppVersion | quote }}
-{{- end }}
-app.kubernetes.io/managed-by: {{ .Release.Service }}
-{{- end }}
-
+{{/* Names, labels and images come from the zollo-app library chart (zollo/platform). */}}
+{{- define "coterie.name" -}}{{ include "zollo-app.name" . }}{{- end }}
+{{- define "coterie.fullname" -}}{{ include "zollo-app.fullname" . }}{{- end }}
+{{- define "coterie.chart" -}}{{ include "zollo-app.chart" . }}{{- end }}
+{{- define "coterie.labels" -}}{{ include "zollo-app.labels" . }}{{- end }}
 {{/* Selector labels for one component: include "coterie.selectorLabels" (list . "backend") */}}
-{{- define "coterie.selectorLabels" -}}
-{{- $root := index . 0 -}}
-app.kubernetes.io/name: {{ include "coterie.name" $root }}
-app.kubernetes.io/instance: {{ $root.Release.Name }}
-app.kubernetes.io/component: {{ index . 1 }}
-{{- end }}
-
-{{- define "coterie.tag" -}}
-{{- .Values.image.tag | default .Chart.AppVersion | default "latest" }}
-{{- end }}
-
-{{- define "coterie.backendImage" -}}
-{{- printf "%s:%s" .Values.image.backend (include "coterie.tag" .) }}
-{{- end }}
-
-{{- define "coterie.frontendImage" -}}
-{{- printf "%s:%s" .Values.image.frontend (include "coterie.tag" .) }}
-{{- end }}
+{{- define "coterie.selectorLabels" -}}{{ include "zollo-app.selectorLabels" . }}{{- end }}
+{{- define "coterie.tag" -}}{{ include "zollo-app.tag" . }}{{- end }}
+{{- define "coterie.backendImage" -}}{{ include "zollo-app.image" (list . .Values.image.backend) }}{{- end }}
+{{- define "coterie.frontendImage" -}}{{ include "zollo-app.image" (list . .Values.image.frontend) }}{{- end }}
 
 {{- define "coterie.secretName" -}}
 {{- .Values.existingSecret | default (printf "%s-secrets" (include "coterie.fullname" .)) }}

@@ -17,3 +17,8 @@ keywords:
 maintainers:
   - name: zollo
     url: https://github.com/zollo
+dependencies:
+  # Shared helpers (names, labels, Service, ServiceMonitor, PDB) from zollo/platform.
+  - name: zollo-app
+    version: 0.2.0
+    repository: oci://ghcr.io/zollo/charts
