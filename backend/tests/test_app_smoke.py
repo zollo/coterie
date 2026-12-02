@@ -43,3 +43,21 @@ def test_metrics_label_full_route_templates(client):
     client.get("/api/parties/00000000-0000-0000-0000-000000000000")
     metrics = client.get("/metrics").text
     assert 'route="/api/parties/{party_id}"' in metrics
+
+
+def test_secrets_saved_before_the_platform_switch_stay_readable():
+    """Plex/Notion tokens encrypted with Coterie's own Fernet key (before zollo-platform)
+    still decrypt."""
+    import base64
+    import hashlib
+
+    from cryptography.fernet import Fernet
+
+    from app.config import settings
+    from app.core.security import decrypt_secret, encrypt_secret
+
+    digest = hashlib.sha256(b"coterie-at-rest:" + settings.secret_key.encode()).digest()
+    legacy = Fernet(base64.urlsafe_b64encode(digest)).encrypt(b"plex-token").decode()
+    assert decrypt_secret(legacy) == "plex-token"
+    assert decrypt_secret(encrypt_secret("x")) == "x"
+    assert decrypt_secret("not-a-token") is None
