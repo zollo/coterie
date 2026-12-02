@@ -37,6 +37,8 @@ npm test             # vitest
 
 **Services:** `backend` (FastAPI, REST at `/api`), `frontend` (React/Vite SPA served by nginx), Postgres. No queue/worker, no websockets.
 
+**Shared code** comes from the `zollo-platform` package (zollo/platform `python/`, installed from its GitHub release wheel): errors, the DB session, model helpers, passwords/JWT/API keys, the bearer-auth dependencies, health routes, the at-rest `SecretBox`, JSON logging with request ids + Prometheus `/metrics` (`install_observability`), the OpenAPI-generated MCP server (`OpenAPIMCP`) and the OpenAPI export CLI. Coterie's modules (`core/errors.py`, `db.py`, `core/security.py`, `api/deps.py`, `mcp_server.py`, `openapi_export.py`) are thin wrappers that keep the old names; guest tokens, magic links and `get_actor` stay Coterie's own. Fix shared behaviour in zollo/platform and bump the wheel version here.
+
 **Service layer.** `app/services/*` hold all logic and permission checks and raise `core/errors.CoterieError` subclasses; routes (`app/api/routes/*`) stay thin and an exception handler in `main.py` maps errors to HTTP. `docs/openapi.json` and `docs/mcp-tools.json` are the published contract (CI fails if stale; `make openapi`).
 
 **Data model** (`models/party.py`): `parties` (name, leader, `services` JSON, `allow_series_ratings`, `countdown_seconds`, Plex URL + Fernet-encrypted token) → `party_members` (optional `user_id`: no user = a **placeholder** the leader rates for until it's claimed by email; role `leader|member|guest`; guests have `expires_at`) and `invite_links` (magic links: `cti_` token, SHA-256 at rest, role guest|member, expiry, max uses). `entries` (kind movie|tv, title, season, status `deck|watched|abandoned`, service, tags, poster, `external_id` = `notion:<page id>` for re-imports) → `ratings` (member, score 0–10 one decimal) and `deck_votes`. `watch_sessions` → `session_participants` (ready flag, `last_seen_at`). `server_settings` (`models/server_settings.py`): one row (id 1) of admin overrides, NULL = use the env var.
@@ -57,7 +59,7 @@ npm test             # vitest
 
 **Auth & API keys:** email + password, `Authorization: Bearer <session JWT>`. `ALLOW_REGISTRATION` toggles sign-up. API keys (`cot_` + random, SHA-256 at rest) work anywhere a session works except key management and password change (`deps.get_session_user`).
 
-**MCP server** (`app/mcp_server.py`, mounted at `/mcp`): tools are **generated from `app.openapi()`**, one per `operationId`, and a call runs the real route in-process with the caller's bearer. A new route is a new tool; give it an `operation_id` and a docstring. Anything that shouldn't be a tool goes in `EXCLUDED` with a reason (invite accept/preview, sync heartbeat). Routes under `/api/admin/` are only listed for admins. `docs/mcp-tools.json` is the published list.
+**MCP server** (`app/mcp_server.py`, mounted at `/mcp`): tools are **generated from `app.openapi()`**, one per `operationId`, and a call runs the real route in-process with the caller's bearer. A new route is a new tool; give it an `operation_id` and a docstring. Anything that shouldn't be a tool goes in `EXCLUDED` with a reason (invite accept/preview, sync heartbeat). The generator itself is `zollo_platform.mcp`; `mcp_server.py` only holds Coterie's instructions, exclusions and options. Routes under `/api/admin/` are only listed for admins. `docs/mcp-tools.json` is the published list.
 
 **Frontend:** routes in `App.tsx`: `/`, `/login`, `/register`, `/join/:token`, `/parties`, `/p/:partyId/{rankings,deck,random,sync,settings}` (guests get rankings + sync), `/account`, `/integrations`, `/admin` (admins). `pages/party/PartyLayout.tsx` loads the party and passes it down via outlet context (`useParty()`). Dark-only cinematic theme in `index.css` (velvet `--velvet`/`--primary`, gold `--gold`, Bebas Neue display + Inter, film grain overlay); fonts self-hosted via Fontsource. Mobile-first: bottom tab bar under 760px, 44px targets, 16px inputs. The SPA calls relative `/api`; nginx proxies `/api`, `/mcp`, `/docs`, `/redoc`, `/openapi.json` to `backend:8000`.
 
@@ -71,7 +73,7 @@ npm test             # vitest
 - After `commit()`, `await db.refresh(obj)` before returning ORM rows (server-side `updated_at` would otherwise lazy-load outside the async greenlet).
 - Use `result.all()`, not `.tuples()`, on async results.
 - Don't annotate 204 routes with `-> None`; return `Response(status_code=204)`.
-- bcrypt ≥ 5 raises on passwords > 72 bytes; `core/security.py` truncates explicitly.
+- bcrypt ≥ 5 raises on passwords > 72 bytes; `zollo_platform.security` truncates explicitly.
 - SQLAlchemy relationship forward refs stay quoted; ruff `UP037` is intentionally ignored.
 - Starlette's `TestClient` needs `httpx2` (a runtime dependency, also used for Plex/TMDB/Notion).
 - Changing `SECRET_KEY` makes stored Plex tokens unreadable (they're encrypted with a key derived from it); leaders re-enter them.

@@ -1,4 +1,4 @@
-"""Write the OpenAPI spec to a file.
+"""Write the OpenAPI spec (and the MCP tool list) to files.
 
     python -m app.openapi_export ../docs/openapi.json \
         [--mcp-tools ../docs/mcp-tools.json] [--version X.Y.Z]
@@ -9,34 +9,11 @@ change whenever the API does.
 """
 from __future__ import annotations
 
-import argparse
-import json
-from pathlib import Path
+from zollo_platform.openapi_export import cli
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("output", type=Path)
-    parser.add_argument("--mcp-tools", type=Path, default=None, help="Also write MCP tools.")
-    parser.add_argument("--version", default=None, help="Override info.version.")
-    args = parser.parse_args()
-
-    from app.main import app, mcp
-
-    spec = app.openapi()
-    if args.version:
-        spec["info"]["version"] = args.version
-    args.output.parent.mkdir(parents=True, exist_ok=True)
-    args.output.write_text(json.dumps(spec, indent=2, sort_keys=False) + "\n")
-    print(f"Wrote {args.output} ({len(spec['paths'])} paths)")
-
-    if args.mcp_tools:
-        from app.mcp_server import tools_document
-
-        doc = tools_document(mcp)
-        args.mcp_tools.parent.mkdir(parents=True, exist_ok=True)
-        args.mcp_tools.write_text(json.dumps(doc, indent=2, sort_keys=False) + "\n")
-        print(f"Wrote {args.mcp_tools} ({len(doc['tools'])} tools)")
+    cli(app_target="app.main:app", mcp_target="app.main:mcp")
 
 
 if __name__ == "__main__":
