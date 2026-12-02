@@ -1,36 +1,12 @@
-"""Domain errors raised by the service layer; main.py maps them to HTTP responses."""
+"""Domain errors raised by the service layer; main.py maps them to HTTP responses.
+
+The classes are the Zollo Platform ones (zollo_platform.errors); CoterieError is the base.
+`Upstream` (502) is for a service Coterie called (Plex, TMDB, Notion) that failed or sent
+something unreadable.
+"""
 from __future__ import annotations
 
+from zollo_platform.errors import AppError as CoterieError
+from zollo_platform.errors import Conflict, Forbidden, Invalid, NotFound, TooLarge, Upstream
 
-class CoterieError(Exception):
-    status_code = 400
-
-    def __init__(self, detail: str):
-        super().__init__(detail)
-        self.detail = detail
-
-
-class NotFound(CoterieError):
-    status_code = 404
-
-
-class Forbidden(CoterieError):
-    status_code = 403
-
-
-class Conflict(CoterieError):
-    status_code = 409
-
-
-class Invalid(CoterieError):
-    status_code = 422
-
-
-class TooLarge(CoterieError):
-    status_code = 413
-
-
-class Upstream(CoterieError):
-    """A service Coterie called (Plex, TMDB, Notion) failed or sent something unreadable."""
-
-    status_code = 502
+__all__ = ["Conflict", "CoterieError", "Forbidden", "Invalid", "NotFound", "TooLarge", "Upstream"]

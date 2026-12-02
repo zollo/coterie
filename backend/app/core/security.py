@@ -1,15 +1,19 @@
-"""Password hashing, session and guest JWTs, API keys, magic links, secrets at rest."""
+"""Password hashing, session and guest JWTs, API keys, magic links, secrets at rest.
+
+Passwords, session JWTs, API keys and the at-rest encryption come from
+zollo_platform; guest tokens and magic-link tokens are Coterie's own.
+"""
 from __future__ import annotations
 
-import base64
 import hashlib
 import secrets
 import uuid
-from datetime import UTC, datetime, timedelta
+from datetime import UTC, datetime
 from typing import Any
 
-import bcrypt
 import jwt
+from zollo_platform.secretbox import SecretBox
+from zollo_platform.security import ApiKeys, TokenIssuer, hash_password, verify_password
 
 from app.config import settings
 
@@ -17,49 +21,43 @@ from app.config import settings
 # can't be confused with a session JWT.
 API_KEY_PREFIX = "cot_"
 
+api_keys = ApiKeys(API_KEY_PREFIX)
+_tokens = TokenIssuer(
+    settings.secret_key,
+    algorithm=settings.jwt_algorithm,
+    expire_minutes=settings.access_token_expire_minutes,
+)
 
-def hash_password(password: str) -> str:
-    # bcrypt only looks at the first 72 bytes; truncate explicitly (bcrypt>=5 raises).
-    return bcrypt.hashpw(password.encode()[:72], bcrypt.gensalt()).decode()
-
-
-def verify_password(plain: str, hashed: str | None) -> bool:
-    if not hashed:
-        return False
-    try:
-        return bcrypt.checkpw(plain.encode()[:72], hashed.encode())
-    except ValueError:
-        return False
+__all__ = [
+    "API_KEY_PREFIX",
+    "GUEST_TOKEN_TYPE",
+    "INVITE_PREFIX",
+    "create_access_token",
+    "create_guest_token",
+    "decode_access_token",
+    "decrypt_secret",
+    "encrypt_secret",
+    "generate_api_key",
+    "generate_invite_token",
+    "hash_api_key",
+    "hash_password",
+    "hash_token",
+    "is_api_key",
+    "verify_password",
+]
 
 
 def create_access_token(subject: str | uuid.UUID, extra: dict[str, Any] | None = None) -> str:
-    now = datetime.now(UTC)
-    payload: dict[str, Any] = {
-        "sub": str(subject),
-        "iat": now,
-        "exp": now + timedelta(minutes=settings.access_token_expire_minutes),
-    }
-    if extra:
-        payload.update(extra)
-    return jwt.encode(payload, settings.secret_key, algorithm=settings.jwt_algorithm)
+    return _tokens.create(subject, extra)
 
 
 def decode_access_token(token: str) -> dict[str, Any]:
-    return jwt.decode(token, settings.secret_key, algorithms=[settings.jwt_algorithm])
+    return _tokens.decode(token)
 
 
-def generate_api_key() -> str:
-    return API_KEY_PREFIX + secrets.token_urlsafe(32)
-
-
-def hash_api_key(key: str) -> str:
-    """SHA-256 of the key: keys are long and random, so a slow hash adds nothing."""
-    return hashlib.sha256(key.encode()).hexdigest()
-
-
-def is_api_key(token: str) -> bool:
-    return token.startswith(API_KEY_PREFIX)
-
+generate_api_key = api_keys.generate
+hash_api_key = api_keys.hash
+is_api_key = api_keys.is_key
 
 # ------------------------------------------------------------------ guests & links
 
@@ -89,26 +87,15 @@ def create_guest_token(member_id: uuid.UUID, party_id: uuid.UUID, expires_at: da
 
 # ------------------------------------------------------------- secrets at rest
 
-
-def _fernet():
-    from cryptography.fernet import Fernet
-
-    digest = hashlib.sha256(b"coterie-at-rest:" + settings.secret_key.encode()).digest()
-    key = base64.urlsafe_b64encode(digest)
-    return Fernet(key)
+# Keeps the context Coterie has always used, so stored Plex/Notion tokens stay readable.
+_box = SecretBox(settings.secret_key, context="coterie-at-rest")
 
 
 def encrypt_secret(value: str) -> str:
     """Encrypt a third-party secret (e.g. a Plex token) with a key derived from SECRET_KEY."""
-    return _fernet().encrypt(value.encode()).decode()
+    return _box.encrypt(value)
 
 
 def decrypt_secret(value: str | None) -> str | None:
-    if not value:
-        return None
-    from cryptography.fernet import InvalidToken
-
-    try:
-        return _fernet().decrypt(value.encode()).decode()
-    except InvalidToken:  # SECRET_KEY rotated: the stored secret has to be entered again
-        return None
+    """The secret, or None when there is none or SECRET_KEY was rotated (re-enter it)."""
+    return _box.decrypt(value)

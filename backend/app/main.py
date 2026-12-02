@@ -2,42 +2,20 @@
 from __future__ import annotations
 
 import logging
-import re
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 
-from fastapi import FastAPI, Request
+from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import JSONResponse
-from starlette.routing import Route
+from zollo_platform.errors import install_error_handler
+from zollo_platform.mcp import MCP_PATH
+from zollo_platform.observability import install_observability
 
 from app.api.routes import api_router
 from app.config import settings
-from app.core.errors import CoterieError
 from app.db import AsyncSessionLocal
-from app.mcp_server import MCP_PATH, CoterieMCP
+from app.mcp_server import create_mcp
 from app.services import user_service
-
-logging.basicConfig(level=logging.INFO)
-
-
-class _RedactKeys(logging.Filter):
-    """Keep API keys passed as ?key= (URL-only MCP clients) out of access logs."""
-
-    _pattern = re.compile(r"([?&]key=)[^&\s]*")
-
-    def filter(self, record: logging.LogRecord) -> bool:
-        if isinstance(record.args, tuple):
-            record.args = tuple(
-                self._pattern.sub(r"\1[redacted]", a) if isinstance(a, str) else a
-                for a in record.args
-            )
-        elif isinstance(record.msg, str):
-            record.msg = self._pattern.sub(r"\1[redacted]", record.msg)
-        return True
-
-
-logging.getLogger("uvicorn.access").addFilter(_RedactKeys())
 
 DESCRIPTION = """\
 Coterie helps a group (a *party*) rank, queue and coordinate what they watch together.
@@ -75,7 +53,7 @@ async def lifespan(_: FastAPI) -> AsyncIterator[None]:
 app = FastAPI(
     title="Coterie", description=DESCRIPTION, version=settings.app_version, lifespan=lifespan
 )
-mcp = CoterieMCP(app)
+mcp = create_mcp(app)
 
 app.add_middleware(
     CORSMiddleware,
@@ -86,14 +64,12 @@ app.add_middleware(
 )
 
 
-@app.exception_handler(CoterieError)
-async def _coterie_error(_: Request, exc: CoterieError) -> JSONResponse:
-    return JSONResponse({"detail": exc.detail}, status_code=exc.status_code)
-
+# JSON logs with request ids, Prometheus metrics at /metrics; ?key= is redacted.
+install_observability(app, service="coterie")
+install_error_handler(app)
 
 app.include_router(api_router)
-for _path in (MCP_PATH, MCP_PATH + "/"):
-    app.router.routes.append(Route(_path, endpoint=mcp, methods=["GET", "POST", "DELETE"]))
+mcp.mount()
 
 
 @app.get("/", include_in_schema=False)

@@ -90,14 +90,19 @@ def test_last_used_is_throttled(client, alice):
 
 
 def test_access_log_redacts_keys():
+    """Keys passed as ?key= (URL-only MCP clients) never reach the logs: the handlers
+    Coterie's app configures redact them."""
     import logging
 
-    from app.main import _RedactKeys
+    import app.main  # noqa: F401  (configures logging)
 
     record = logging.LogRecord(
         "uvicorn.access", logging.INFO, "", 0, '%s - "%s %s HTTP/%s" %d',
         ("1.2.3.4", "POST", "/mcp?key=coterie_secret&x=1", "1.1", 200), None,
     )
-    _RedactKeys().filter(record)
+    handlers = logging.getLogger().handlers
+    assert handlers
+    for handler in handlers:
+        assert handler.filter(record)
     assert "coterie_secret" not in record.getMessage()
     assert "/mcp?key=[redacted]&x=1" in record.getMessage()

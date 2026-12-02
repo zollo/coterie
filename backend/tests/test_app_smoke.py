@@ -36,3 +36,10 @@ def test_production_refuses_placeholder_secret():
     with pytest.raises(ValidationError):
         Settings(COTERIE_ENV="production", SECRET_KEY="change-me")
     assert Settings(COTERIE_ENV="production", SECRET_KEY="x" * 64).env == "production"
+
+
+def test_metrics_label_full_route_templates(client):
+    """Prometheus /metrics labels requests by their full route template (with /api)."""
+    client.get("/api/parties/00000000-0000-0000-0000-000000000000")
+    metrics = client.get("/metrics").text
+    assert 'route="/api/parties/{party_id}"' in metrics

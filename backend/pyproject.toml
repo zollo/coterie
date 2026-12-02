@@ -22,6 +22,9 @@ dependencies = [
     "mcp==2.3.0",
     # Encrypts third-party secrets at rest (the Plex token).
     "cryptography==50.0.2",
+    # Shared Zollo Platform building blocks (auth, DB, health, observability, MCP).
+    "prometheus-client==0.26.0",
+    "zollo-platform[mcp,crypto] @ https://github.com/zollo/platform/releases/download/py-v0.1.1/zollo_platform-0.1.1-py3-none-any.whl",
 ]
 
 [project.optional-dependencies]
